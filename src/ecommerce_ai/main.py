@@ -271,6 +271,34 @@ def build_guardrails(settings: Settings) -> Guardrails:
     )
 
 
+def build_chat_graph(
+    settings: Settings,
+    *,
+    chat_model: ChatModel | None,
+    tool_runner: ToolRunner,
+    checkpointer: Checkpointer,
+    guardrails: Guardrails,
+    clock: Clock,
+    usage: LlmUsage | None = None,
+) -> ChatGraph:
+    """Build the chat graph with the active assistant prompt and the chat settings.
+
+    ``create_app`` and the Tier 1 eval harness share it, so the evals run the production graph.
+    """
+    return ChatGraph(
+        model=chat_model,
+        tools=tool_runner,
+        prompt=load_assistant_prompt(),
+        checkpointer=checkpointer,
+        max_tool_rounds=settings.chat_max_tool_rounds,
+        max_retries=settings.llm_max_retries,
+        clock=clock,
+        approval_ttl_seconds=settings.approval_ttl_seconds,
+        guardrails=guardrails,
+        usage=usage,
+    )
+
+
 async def _stop_tracing(provider: TracerProvider | None, *, owns: bool) -> None:
     """Flush ``provider`` off the event loop, and shut it down when this app built it."""
     if provider is None:
@@ -404,16 +432,13 @@ def create_app(
         engine, tuple(tool.name for tool in chat_registry)
     )
     chat_clock = clock or SystemClock()
-    chat_graph = ChatGraph(
-        model=chat_model,
-        tools=tool_runner or InvokerToolRunner(ToolInvoker(chat_registry)),
-        prompt=load_assistant_prompt(),
+    chat_graph = build_chat_graph(
+        settings,
+        chat_model=chat_model,
+        tool_runner=tool_runner or InvokerToolRunner(ToolInvoker(chat_registry)),
         checkpointer=checkpointer or PostgresCheckpointSaver(engine),
-        max_tool_rounds=settings.chat_max_tool_rounds,
-        max_retries=settings.llm_max_retries,
-        clock=chat_clock,
-        approval_ttl_seconds=settings.approval_ttl_seconds,
         guardrails=guardrails or build_guardrails(settings),
+        clock=chat_clock,
         usage=usage,
     )
     guard_events = guard_store or GuardrailEventRepository(engine)

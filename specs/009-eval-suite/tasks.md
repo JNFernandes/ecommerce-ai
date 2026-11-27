@@ -100,7 +100,7 @@ data-model.md and the contracts; follow them exactly.
 
 ## Phase 4: US1 – Deterministic Tier 1 (P1) 🎯 MVP
 
-- [ ] T010 [US1] Move the `ChatGraph` wiring out of `create_app` into
+- [X] T010 [US1] Move the `ChatGraph` wiring out of `create_app` into
   `main.build_chat_graph(settings, chat_model, tool_runner, checkpointer, guardrails, ...)` in
   `src/ecommerce_ai/main.py`. This is a pure refactor: the existing tests stay green, and
   CLAUDE.md's `main.py` entry mentions it.

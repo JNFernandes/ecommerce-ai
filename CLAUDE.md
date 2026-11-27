@@ -160,7 +160,8 @@ cross-cutting (like structlog): any layer may import it.
   conversation_store=None, chat_model=None, checkpointer=None, tool_runner=None,
   token_budget=None, approval_store=None, clock=None, guard_store=None, guardrails=None,
   user_usage_store=None, tracer_provider=None, llm_call_recorder=None,
-  usage_summary_store=None)`): configures LangSmith, loads the price file, builds the tracer
+  usage_summary_store=None)`; the chat graph comes from `build_chat_graph`, shared with the Tier 1
+  eval harness): configures LangSmith, loads the price file, builds the tracer
   provider (flushed, and shut down when owned, after the workers stop), builds
   the engine, repositories and (only when `model_configured`) the Anthropic client; starts the
   consumer (`TRIAGE_CONSUMER_ENABLED`) and the worker + relay (`TRIAGE_WORKER_ENABLED`) tasks in
