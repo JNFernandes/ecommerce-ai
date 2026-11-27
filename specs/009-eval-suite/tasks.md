@@ -142,7 +142,7 @@ data-model.md and the contracts; follow them exactly.
   - `test_report_privacy.py`: scan the reports for JWT, PEM and `sk-ant` patterns (SC-006).
   - If `admin_my_orders` fails, fix `list_my_orders` in a separate `fix:` commit naming the case
     id (FR-022).
-- [ ] T016 [US1] Add the `eval-tier1` job to `.github/workflows/ci.yml` (`uv run python -m
+- [X] T016 [US1] Add the `eval-tier1` job to `.github/workflows/ci.yml` (`uv run python -m
   ecommerce_ai.evals run --tier 1`, SHA-pinned, `contents: read`, actionlint clean), and note in
   `docs/evals.md` that it must be added to the `main` branch protection as a required check
   (a manual repo setting, FR-017).
