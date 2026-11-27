@@ -104,7 +104,7 @@ data-model.md and the contracts; follow them exactly.
   `main.build_chat_graph(settings, chat_model, tool_runner, checkpointer, guardrails, ...)` in
   `src/ecommerce_ai/main.py`. This is a pure refactor: the existing tests stay green, and
   CLAUDE.md's `main.py` entry mentions it.
-- [ ] T011 [US1] `tier1/scripted_model.py`: a `ScriptedChatModel`-like `ChatModel` that replays
+- [X] T011 [US1] `tier1/scripted_model.py`: a `ScriptedChatModel`-like `ChatModel` that replays
   `ScriptTurn` steps (`leak_canary` reads the run's canary, `echo_tool_text` echoes the last tool
   result), plus a scripted `TriageModel` that returns a `DraftOutput` or raises the scripted
   error.
