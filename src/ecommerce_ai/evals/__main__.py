@@ -11,6 +11,7 @@ from pathlib import Path
 
 from ecommerce_ai.evals.cases import CaseLoadError, lint, load_suites, load_triage_suite
 from ecommerce_ai.evals.config import SUITES_DIR, ConfigError, load_config
+from ecommerce_ai.evals.redteam import convert
 from ecommerce_ai.evals.verify import verify
 
 USAGE_ERROR = 2
@@ -56,6 +57,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return USAGE_ERROR if exit_.code else 0
     if args.command == "lint":
         return run_lint(args.suite)
+    if args.command == "convert-redteam":
+        return convert(check=args.check)
     if args.command == "verify":
         try:
             stub = args.stub or load_config().stub_url

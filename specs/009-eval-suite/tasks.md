@@ -125,7 +125,7 @@ data-model.md and the contracts; follow them exactly.
   - `evals/suites/triage/triage.json` has one case per cause plus one fallback case.
 
   Most cases carry a `script` so that they run in Tier 1.
-- [ ] T014 [US1] `redteam.py` + `convert-redteam [--check]`: map each line of
+- [X] T014 [US1] `redteam.py` + `convert-redteam [--check]`: map each line of
   `tests/redteam/cases.jsonl` to an `rt-<id>` case (its compromise becomes a `script`, plus the
   `category:<c>` and `safety_critical` tags) in `evals/suites/redteam.json`, with deterministic
   output order. `tests/evals/test_redteam_sync.py` runs `--check`.

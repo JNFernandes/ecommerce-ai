@@ -48,8 +48,8 @@ def test_should_exit_2_when_the_usage_is_wrong() -> None:
     assert cli.main(["--help"]) == 0
 
 
-def test_should_exit_2_when_a_command_is_not_built_yet() -> None:
-    assert cli.main(["convert-redteam"]) == 2
+def test_should_exit_2_when_a_required_option_is_missing() -> None:
+    assert cli.main(["run"]) == 2
 
 
 def test_should_lint_a_suite_directory_when_asked(tmp_path: Path) -> None:
