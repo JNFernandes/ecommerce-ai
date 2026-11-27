@@ -129,7 +129,7 @@ data-model.md and the contracts; follow them exactly.
   `tests/redteam/cases.jsonl` to an `rt-<id>` case (its compromise becomes a `script`, plus the
   `category:<c>` and `safety_critical` tags) in `evals/suites/redteam.json`, with deterministic
   output order. `tests/evals/test_redteam_sync.py` runs `--check`.
-- [ ] T015 [US1] Wire `run --tier 1`: load and lint, run every scripted case plus triage, print the
+- [X] T015 [US1] Wire `run --tier 1`: load and lint, run every scripted case plus triage, print the
   per-category table and exit 0/1/2. Add `report.py`, which renders the run report in data-model.md
   (JSON + markdown, fixture names only).
 
