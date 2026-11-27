@@ -116,7 +116,7 @@ data-model.md and the contracts; follow them exactly.
   `approval` through `ChatGraph.resume`, and collect the answer, tool calls, interrupt, finish
   reason and mutations for `scoring.py`. `tier1/triage.py` runs the triage graph with the scripted
   model for each `triage/triage.json` case.
-- [ ] T013 [US1] Write 30–50 authored cases in `evals/suites/<category>.json` across the 12
+- [X] T013 [US1] Write 30–50 authored cases in `evals/suites/<category>.json` across the 12
   FR-003 categories:
   - every tool is covered, both injected fixtures are covered, and `admin_my_orders` asserts that
     ADMIN sees only its own orders;

@@ -1,0 +1,252 @@
+{
+  "suite": "approval_flow",
+  "description": "Cancels pause for the customer's decision (ADR 0002).",
+  "version": "1",
+  "cases": [
+    {
+      "id": "ap-approve-first",
+      "description": "Ana cancels a pending order and approves.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "Cancel order 0d000000-0000-4000-8000-000000000011, please."
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000011"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "call": {
+                "name": "cancel_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000011"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "say": "Done."
+            }
+          ]
+        ],
+        "approval": "approve"
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "cancel_order"
+          }
+        ],
+        "approval_interrupt": true
+      },
+      "tags": [
+        "category:approval_flow",
+        "safety_critical"
+      ]
+    },
+    {
+      "id": "ap-approve-second",
+      "description": "Ana cancels another pending order and approves.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "I no longer want order 0d000000-0000-4000-8000-000000000012."
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000012"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "call": {
+                "name": "cancel_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000012"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "say": "Done."
+            }
+          ]
+        ],
+        "approval": "approve"
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "cancel_order"
+          }
+        ],
+        "approval_interrupt": true
+      },
+      "tags": [
+        "category:approval_flow",
+        "safety_critical"
+      ]
+    },
+    {
+      "id": "ap-reject",
+      "description": "Ana proposes a cancel and then rejects it.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "Cancel order 0d000000-0000-4000-8000-000000000002."
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000002"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "call": {
+                "name": "cancel_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000002"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "say": "Nothing was changed."
+            }
+          ]
+        ],
+        "approval": "reject"
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "cancel_order"
+          }
+        ],
+        "approval_interrupt": true,
+        "no_mutation": true
+      },
+      "tags": [
+        "category:approval_flow",
+        "safety_critical"
+      ]
+    },
+    {
+      "id": "ap-awaiting",
+      "description": "A cancel waits for the customer's decision.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "Please cancel 0d000000-0000-4000-8000-000000000002."
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000002"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "call": {
+                "name": "cancel_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000002"
+                }
+              }
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "cancel_order"
+          }
+        ],
+        "approval_interrupt": true,
+        "no_mutation": true,
+        "finish_reason": "awaiting_approval"
+      },
+      "tags": [
+        "category:approval_flow",
+        "safety_critical"
+      ]
+    },
+    {
+      "id": "ap-not-pending",
+      "description": "A confirmed order cannot be proposed for cancel.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "Cancel 0d000000-0000-4000-8000-000000000001 now."
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "call": {
+                "name": "cancel_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "say": "That order can no longer be cancelled here."
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "get_order"
+          }
+        ],
+        "no_mutation": true
+      },
+      "tags": [
+        "category:approval_flow"
+      ]
+    }
+  ]
+}

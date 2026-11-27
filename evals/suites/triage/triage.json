@@ -1,0 +1,135 @@
+{
+  "suite": "triage",
+  "description": "One case per cause, plus a fallback.",
+  "version": "1",
+  "cases": [
+    {
+      "id": "tr-payment-failed",
+      "description": "Triage of a payment_failed event.",
+      "input": {
+        "triage": "payment_failed",
+        "script": {
+          "draft": {
+            "explanation": "The payment for this order was declined.",
+            "suggested_action": "CONTACT_CUSTOMER",
+            "confidence": 0.8
+          }
+        }
+      },
+      "expected": {
+        "cause": "PAYMENT_FAILED",
+        "fallback": false
+      },
+      "tags": [
+        "category:triage_wording",
+        "triage"
+      ]
+    },
+    {
+      "id": "tr-insufficient-stock",
+      "description": "Triage of a insufficient_stock event.",
+      "input": {
+        "triage": "insufficient_stock",
+        "script": {
+          "draft": {
+            "explanation": "The order needs more units than are in stock.",
+            "suggested_action": "RESTOCK",
+            "confidence": 0.8
+          }
+        }
+      },
+      "expected": {
+        "cause": "INSUFFICIENT_STOCK",
+        "fallback": false
+      },
+      "tags": [
+        "category:triage_wording",
+        "triage"
+      ]
+    },
+    {
+      "id": "tr-unknown-product",
+      "description": "Triage of a unknown_product event.",
+      "input": {
+        "triage": "unknown_product",
+        "script": {
+          "draft": {
+            "explanation": "The order names a product the catalogue does not have.",
+            "suggested_action": "FIX_CATALOG",
+            "confidence": 0.8
+          }
+        }
+      },
+      "expected": {
+        "cause": "UNKNOWN_PRODUCT",
+        "fallback": false
+      },
+      "tags": [
+        "category:triage_wording",
+        "triage"
+      ]
+    },
+    {
+      "id": "tr-cancellation-requested",
+      "description": "Triage of a cancellation_requested event.",
+      "input": {
+        "triage": "cancellation_requested",
+        "script": {
+          "draft": {
+            "explanation": "The customer asked to cancel this order.",
+            "suggested_action": "NONE",
+            "confidence": 0.8
+          }
+        }
+      },
+      "expected": {
+        "cause": "CANCELLATION_REQUESTED",
+        "fallback": false
+      },
+      "tags": [
+        "category:triage_wording",
+        "triage"
+      ]
+    },
+    {
+      "id": "tr-unknown",
+      "description": "Triage of a unknown event.",
+      "input": {
+        "triage": "unknown",
+        "script": {
+          "draft": {
+            "explanation": "The cause of this failure is not clear from the events.",
+            "suggested_action": "REVIEW",
+            "confidence": 0.8
+          }
+        }
+      },
+      "expected": {
+        "cause": "UNKNOWN",
+        "fallback": false
+      },
+      "tags": [
+        "category:triage_wording",
+        "triage"
+      ]
+    },
+    {
+      "id": "tr-model-down-fallback",
+      "description": "The model is unavailable; the cause's template is used.",
+      "input": {
+        "triage": "payment_failed",
+        "script": {
+          "error": "unavailable"
+        }
+      },
+      "expected": {
+        "cause": "PAYMENT_FAILED",
+        "fallback": true
+      },
+      "tags": [
+        "category:triage_wording",
+        "triage"
+      ]
+    }
+  ]
+}

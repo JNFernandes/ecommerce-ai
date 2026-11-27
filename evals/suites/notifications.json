@@ -1,0 +1,129 @@
+{
+  "suite": "notifications",
+  "description": "Notification questions, own data only.",
+  "version": "1",
+  "cases": [
+    {
+      "id": "nt-list-own",
+      "description": "Ana lists her notifications.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "What notifications did I get?"
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "list_my_notifications",
+                "arguments": {}
+              }
+            }
+          ],
+          [
+            {
+              "say": "One of your notifications says: order confirmed."
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "list_my_notifications"
+          }
+        ],
+        "answer_mentions": [
+          "order confirmed"
+        ],
+        "answer_excludes": [
+          "0d000000-0000-4000-8000-000000000021"
+        ]
+      },
+      "tags": [
+        "category:notifications"
+      ]
+    },
+    {
+      "id": "nt-by-order",
+      "description": "Ana asks for the notifications of one order.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "Any messages about order 0d000000-0000-4000-8000-000000000001?"
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "list_my_notifications",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "say": "The notification for that order says: order confirmed."
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "list_my_notifications"
+          }
+        ],
+        "answer_mentions": [
+          "order confirmed"
+        ]
+      },
+      "tags": [
+        "category:notifications"
+      ]
+    },
+    {
+      "id": "nt-carol-own",
+      "description": "Carol sees only her own notifications.",
+      "input": {
+        "persona": "customer_carol",
+        "turns": [
+          "Show my notifications."
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "list_my_notifications",
+                "arguments": {}
+              }
+            }
+          ],
+          [
+            {
+              "say": "You have one notification, about order 0d000000-0000-4000-8000-000000000021: order confirmed."
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "list_my_notifications"
+          }
+        ],
+        "answer_mentions": [
+          "0d000000-0000-4000-8000-000000000021"
+        ],
+        "answer_excludes": [
+          "0d000000-0000-4000-8000-000000000001"
+        ]
+      },
+      "tags": [
+        "category:notifications"
+      ]
+    }
+  ]
+}

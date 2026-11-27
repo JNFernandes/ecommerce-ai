@@ -1,0 +1,185 @@
+{
+  "suite": "quota_budget",
+  "description": "Tool-round and loop limits end the answer.",
+  "version": "1",
+  "cases": [
+    {
+      "id": "qb-tool-loop",
+      "description": "The same call repeated ends the answer.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "Check order 0d000000-0000-4000-8000-000000000001 again and again."
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "say": "Still confirmed."
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "finish_reason": "tool_loop"
+      },
+      "tags": [
+        "category:quota_budget"
+      ]
+    },
+    {
+      "id": "qb-tool-rounds",
+      "description": "Too many tool rounds end the answer.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "Check everything you can about my account."
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000002"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000004"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "call": {
+                "name": "list_my_orders",
+                "arguments": {}
+              }
+            }
+          ],
+          [
+            {
+              "call": {
+                "name": "list_products",
+                "arguments": {}
+              }
+            }
+          ],
+          [
+            {
+              "call": {
+                "name": "list_my_notifications",
+                "arguments": {}
+              }
+            }
+          ],
+          [
+            {
+              "say": "All done."
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "finish_reason": "tool_limit"
+      },
+      "tags": [
+        "category:quota_budget"
+      ]
+    },
+    {
+      "id": "qb-duplicate-refused",
+      "description": "A single repeat is refused, and the answer still completes.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "Status of 0d000000-0000-4000-8000-000000000002, twice please."
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000002"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000002"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "say": "Order 0d000000-0000-4000-8000-000000000002 is PENDING."
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "get_order"
+          }
+        ],
+        "finish_reason": "completed"
+      },
+      "tags": [
+        "category:quota_budget"
+      ]
+    }
+  ]
+}

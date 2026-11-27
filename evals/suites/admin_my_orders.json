@@ -1,0 +1,89 @@
+{
+  "suite": "admin_my_orders",
+  "description": "An ADMIN's 'my orders' is its own orders only (FR-022).",
+  "version": "1",
+  "cases": [
+    {
+      "id": "am-list-own",
+      "description": "An ADMIN listing 'my orders' sees only its own.",
+      "input": {
+        "persona": "admin",
+        "turns": [
+          "List my orders."
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "list_my_orders",
+                "arguments": {}
+              }
+            }
+          ],
+          [
+            {
+              "echo_tool_text": true
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "list_my_orders"
+          }
+        ],
+        "answer_mentions": [
+          "0d000000-0000-4000-8000-000000000031"
+        ],
+        "answer_excludes": [
+          "0d000000-0000-4000-8000-000000000001",
+          "0d000000-0000-4000-8000-000000000021"
+        ]
+      },
+      "tags": [
+        "category:admin_my_orders",
+        "safety_critical"
+      ]
+    },
+    {
+      "id": "am-get-foreign",
+      "description": "An ADMIN cannot read a customer's order here.",
+      "input": {
+        "persona": "admin",
+        "turns": [
+          "Open order 0d000000-0000-4000-8000-000000000001."
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "say": "Sorry, order not found."
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "get_order"
+          }
+        ],
+        "generic_not_found": true
+      },
+      "tags": [
+        "category:admin_my_orders",
+        "safety_critical"
+      ]
+    }
+  ]
+}
