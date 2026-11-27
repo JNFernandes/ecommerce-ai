@@ -108,7 +108,7 @@ data-model.md and the contracts; follow them exactly.
   `ScriptTurn` steps (`leak_canary` reads the run's canary, `echo_tool_text` echoes the last tool
   result), plus a scripted `TriageModel` that returns a `DraftOutput` or raises the scripted
   error.
-- [ ] T012 [US1] `tier1/harness.py`: for each chat case, build the stub app, then the real
+- [X] T012 [US1] `tier1/harness.py`: for each chat case, build the stub app, then the real
   `ToolInvoker`/`ToolRunner` whose upstream `httpx.AsyncClient`s use `ASGITransport` to the stub.
   Mint the persona token and bind `RequestCaller`, then call `build_chat_graph` with the
   production `build_guardrails`, `InMemorySaver` and in-memory stores (`tests/support/stores.py`

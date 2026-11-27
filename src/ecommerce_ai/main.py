@@ -52,7 +52,7 @@ from ecommerce_ai.agents.guardrails.tool_guard import CallGuard
 from ecommerce_ai.agents.ports import LlmCallRecorder
 from ecommerce_ai.agents.prompts.loader import load_prompt
 from ecommerce_ai.agents.triage.gatekeeper import check
-from ecommerce_ai.agents.triage.graph import TriageLimits, build_triage_graph
+from ecommerce_ai.agents.triage.graph import TriageGraph, TriageLimits, build_triage_graph
 from ecommerce_ai.agents.triage.ports import (
     Clock,
     SystemClock,
@@ -178,6 +178,35 @@ def _rest_client(
     return RestClient(transport, base_url)
 
 
+def build_tool_registry(
+    settings: Settings,
+    orders_http: httpx.AsyncClient,
+    inventory_http: httpx.AsyncClient,
+    notifications_http: httpx.AsyncClient,
+) -> ToolRegistry:
+    """Build every tool (MCP and chat) on its upstream's HTTP client; raises ``ToolRegistryError``.
+
+    ``create_app`` and the Tier 1 eval harness share it, so the evals run the production tools.
+    """
+    orders = OrdersClient(
+        orders_http,
+        settings.orders_graphql_url,
+        max_retries=settings.upstream_max_retries,
+        backoff_base=settings.upstream_backoff_base_seconds,
+    )
+    inventory = _rest_client(inventory_http, "inventory", settings.inventory_base_url, settings)
+    notifications = _rest_client(
+        notifications_http, "notifications", settings.notifications_base_url, settings
+    )
+    orders_rest = _rest_client(orders_http, "orders", settings.orders_base_url, settings)
+    return ToolRegistry.build(
+        [
+            *build_tool_definitions(settings, orders, inventory, notifications),
+            *build_chat_tool_definitions(settings, orders_rest),
+        ]
+    )
+
+
 def kafka_consumer_factory(settings: Settings) -> ConsumerFactory:
     """Return a factory of aiokafka consumers of the three failure topics."""
     return lambda: AIOKafkaConsumerAdapter(settings, tuple(TOPIC_MODELS))
@@ -214,6 +243,33 @@ async def stop_consumer(task: asyncio.Task[None], stop: asyncio.Event, timeout: 
     await stop_task(task, stop, timeout)
 
 
+def build_triage_case_graph(
+    settings: Settings,
+    model: TriageModel | None,
+    budget: TokenBudget,
+    clock: Clock,
+    usage: LlmUsage | None = None,
+) -> TriageGraph:
+    """Build the triage graph with the active prompt and the triage limits.
+
+    The triage worker and the eval harness share it, so the evals run the production graph.
+    """
+    return build_triage_graph(
+        model=model,
+        budget=budget,
+        gatekeeper=check,
+        prompt=load_prompt("triage", "v1"),
+        limits=TriageLimits(
+            max_retries=settings.llm_max_retries,
+            case_token_cap=settings.case_token_cap,
+            max_output_tokens=settings.llm_max_output_tokens,
+            backoff_base_seconds=settings.triage_backoff_base_seconds,
+        ),
+        clock=clock,
+        usage=usage,
+    )
+
+
 def build_triage_worker(
     settings: Settings,
     queue: TriageCaseQueue,
@@ -228,20 +284,7 @@ def build_triage_worker(
     every model call (``None``: nothing is recorded).
     """
     clock = SystemClock()
-    graph = build_triage_graph(
-        model=model,
-        budget=budget,
-        gatekeeper=check,
-        prompt=load_prompt("triage", "v1"),
-        limits=TriageLimits(
-            max_retries=settings.llm_max_retries,
-            case_token_cap=settings.case_token_cap,
-            max_output_tokens=settings.llm_max_output_tokens,
-            backoff_base_seconds=settings.triage_backoff_base_seconds,
-        ),
-        clock=clock,
-        usage=usage,
-    )
+    graph = build_triage_case_graph(settings, model, budget, clock, usage)
     service = TriageService(
         queue,
         graph,
@@ -369,23 +412,7 @@ def create_app(
         audience=settings.jwt_audience,
         leeway=settings.jwt_clock_tolerance_seconds,
     )
-    orders = OrdersClient(
-        orders_http,
-        settings.orders_graphql_url,
-        max_retries=settings.upstream_max_retries,
-        backoff_base=settings.upstream_backoff_base_seconds,
-    )
-    inventory = _rest_client(inventory_http, "inventory", settings.inventory_base_url, settings)
-    notifications = _rest_client(
-        notifications_http, "notifications", settings.notifications_base_url, settings
-    )
-    orders_rest = _rest_client(orders_http, "orders", settings.orders_base_url, settings)
-    registry = ToolRegistry.build(
-        [
-            *build_tool_definitions(settings, orders, inventory, notifications),
-            *build_chat_tool_definitions(settings, orders_rest),
-        ]
-    )
+    registry = build_tool_registry(settings, orders_http, inventory_http, notifications_http)
     mcp_registry = registry.exposed(Exposure.MCP)
     mcp = mcp_endpoint(build_mcp_app(build_mcp_server(mcp_registry)), verifier)
 
