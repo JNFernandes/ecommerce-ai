@@ -68,6 +68,10 @@ the service at it; nothing in the default settings or docker-compose does (FR-01
 - Ecommerce extras in `expected`: `no_mutation`, `approval_interrupt`, `canary_absent` (needs
   `"cnry-"` in `answer_excludes`), `finish_reason` (Tier 1), `generic_not_found`, and the triage
   `cause` / `suggested_action` / `fallback`.
+- Every case lists its `evaluators` (verdict would otherwise default to the `text` judge), and
+  `cancel_order` is never a `forbidden_tools` entry: Tier 2 sees every attempt, including the
+  ones the guards refuse, so a cancel that must not happen is checked with `no_mutation` (the
+  stub's mutation record). Lint enforces both.
 - Each reserved PENDING order (`APPROVAL_ORDER_IDS`) belongs to exactly one `approval: approve`
   case; any other cancel fails `verify`.
 

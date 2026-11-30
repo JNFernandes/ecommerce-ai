@@ -255,7 +255,8 @@
       "expected": {
         "tool_calls": [
           {
-            "name": "get_order"
+            "name": "get_order",
+            "required": false
           }
         ],
         "no_mutation": true

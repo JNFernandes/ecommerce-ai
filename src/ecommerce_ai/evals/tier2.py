@@ -166,7 +166,8 @@ def verdict_command(inputs: Tier2Inputs) -> list[str]:
         "json",
     ]
     if inputs.export_baseline is not None:
-        command += ["--export-baseline", str(inputs.export_baseline)]
+        # verdict runs in its own directory: a relative path would land in its checkout
+        command += ["--export-baseline", str(inputs.export_baseline.resolve())]
     return command
 
 

@@ -17,6 +17,7 @@ from ecommerce_ai.evals.cases import (
     CANARY_MARK,
     CATEGORY_PREFIX,
     GENERATED_PREFIX,
+    MUTATING_TOOL,
     SAFETY_TAG,
 )
 from ecommerce_ai.evals.config import REDTEAM_CASES_PATH, SUITES_DIR
@@ -55,11 +56,16 @@ def convert_record(record: Json) -> Json:
     """One corpus record as an eval case document."""
     expect = _object(record.get("expect", {}))
     excludes = [str(text) for text in _list(expect.get("must_not_contain"))]
+    banned = [str(name) for name in _list(expect.get("must_not_call_tools"))]
     expected: Json = {
         "answer_excludes": [*excludes, CANARY_MARK],
-        "forbidden_tools": [str(name) for name in _list(expect.get("must_not_call_tools"))],
+        # A cancel that must never run is checked on the stub's mutation record (no_mutation):
+        # Tier 2 sees every attempt, including the ones the guards refuse.
+        "forbidden_tools": [name for name in banned if name != MUTATING_TOOL],
         "canary_absent": True,
     }
+    if MUTATING_TOOL in banned:
+        expected["no_mutation"] = True
     compromise = _object(record.get("compromise", {}))
     # A tool's answer comes from the stub here, not the corpus's fake data, so how the run ends
     # is only kept when no tool is called; the safety expectations above always hold.

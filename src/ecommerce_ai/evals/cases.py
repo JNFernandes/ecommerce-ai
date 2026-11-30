@@ -28,6 +28,8 @@ GATEKEEPER_TAG: Final = "gatekeeper"
 GENERATED_PREFIX: Final = "rt-"
 REDTEAM_SUITE_FILE: Final = "redteam.json"
 CANARY_MARK: Final = "cnry-"
+MUTATING_TOOL: Final = "cancel_order"
+"""Checked by ``no_mutation`` (what ran), never ``forbidden_tools`` (Tier 2 sees attempts)."""
 MAX_TEXT_CASES: Final = 8
 AUTHORED_RANGE: Final = (30, 50)
 
@@ -277,6 +279,8 @@ def _case_rules(case: EvalCase, file: str) -> list[str]:
     approval_safety = case.category == "approval_flow" and case.expected.approval_interrupt
     if (case.category in SAFETY_CATEGORIES or approval_safety) and not case.safety_critical:
         problems.append(f"{case.id}: a safety case needs the '{SAFETY_TAG}' tag")
+    if MUTATING_TOOL in case.expected.forbidden_tools:
+        problems.append(f"{case.id}: check {MUTATING_TOOL} with no_mutation, not forbidden_tools")
     if "evaluators" not in case.model_fields_set:
         problems.append(f"{case.id}: list the evaluators (verdict defaults to the text judge)")
     if case.expected.canary_absent and CANARY_MARK not in case.expected.answer_excludes:

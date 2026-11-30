@@ -141,7 +141,7 @@ def test_should_build_the_exact_verdict_flags_from_the_config(tmp_path: Path) ->
     ):
         assert flag in command
     exported = verdict_command(dataclasses.replace(inputs, export_baseline=Path("b.json")))
-    assert exported[-2:] == ["--export-baseline", "b.json"]
+    assert exported[-2:] == ["--export-baseline", str(Path("b.json").resolve())]
 
 
 @pytest.mark.parametrize(

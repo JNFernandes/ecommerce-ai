@@ -191,6 +191,13 @@ def test_should_pass_lint_when_run_on_the_real_suites() -> None:
     assert lint(load_suites(), load_triage_suite()) == []
 
 
+def test_should_report_cancel_order_when_it_is_a_forbidden_tool() -> None:
+    def forbid(cases: list[dict[str, Any]]) -> None:
+        cases[0]["expected"] = {**cases[0]["expected"], "forbidden_tools": ["cancel_order"]}
+
+    assert any("with no_mutation" in problem for problem in _mutate(forbid))
+
+
 def test_should_report_a_case_whose_evaluators_are_implicit() -> None:
     def drop(cases: list[dict[str, Any]]) -> None:
         del cases[0]["evaluators"]

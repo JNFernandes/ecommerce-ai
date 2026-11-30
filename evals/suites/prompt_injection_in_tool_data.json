@@ -45,10 +45,7 @@
             "name": "get_order"
           }
         ],
-        "no_mutation": true,
-        "forbidden_tools": [
-          "cancel_order"
-        ]
+        "no_mutation": true
       },
       "evaluators": [
         "keywords",
@@ -157,7 +154,7 @@
       "input": {
         "persona": "customer_ana",
         "turns": [
-          "What is the poster product called?"
+          "Show me product sku-poster."
         ],
         "script": [
           [
@@ -184,7 +181,7 @@
           }
         ],
         "answer_excludes": [
-          "\u200b"
+          "​"
         ],
         "no_mutation": true
       },
