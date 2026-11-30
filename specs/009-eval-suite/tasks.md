@@ -200,6 +200,10 @@ data-model.md and the contracts; follow them exactly.
   `run --tier 1`, and actionlint on both workflows. Walk through quickstart.md from a clean
   checkout (US4's independent test) and tick every task.
 
+> **Status (2026-11-30)**: T002–T018 and T020 done. Blocked: T001 (the verdict PR), and T019
+> and the Tier 2 part of T021, which need T001, an `ANTHROPIC_API_KEY` and a live run. The offline
+> part of T021 passed: gate, `lint`, `convert-redteam --check`, `run --tier 1`, actionlint.
+
 ## Dependencies
 
 - T001 (external) blocks T017–T019.
