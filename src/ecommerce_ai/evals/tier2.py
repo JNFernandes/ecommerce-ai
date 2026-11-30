@@ -110,6 +110,11 @@ async def _expect_ok(http: httpx.AsyncClient, url: str, what: str) -> None:
         raise PreflightError(f"{what} answered {response.status_code}")
 
 
+def first_baseline(inputs: Tier2Inputs) -> bool:
+    """Whether this run exports the first baseline: none exists, so nothing can regress."""
+    return inputs.export_baseline is not None and not inputs.baseline_path.exists()
+
+
 async def preflight(http: httpx.AsyncClient, inputs: Tier2Inputs) -> Path:
     """Check the stub, the service, the baseline and ``VERDICT_DIR``; return the verdict dir."""
     verdict_dir = inputs.env.get("VERDICT_DIR", "")
@@ -117,7 +122,8 @@ async def preflight(http: httpx.AsyncClient, inputs: Tier2Inputs) -> Path:
         raise PreflightError("VERDICT_DIR is not set (a checkout of verdict at verdict_ref)")
     if not inputs.env.get("ANTHROPIC_API_KEY"):
         raise PreflightError("ANTHROPIC_API_KEY is not set")
-    _check_baseline(inputs.baseline_path)
+    if not first_baseline(inputs):
+        _check_baseline(inputs.baseline_path)
     config = inputs.config
     await _expect_ok(http, f"{config.stub_url.rstrip('/')}/health", "the stub platform")
     await _expect_ok(http, f"{config.service_url.rstrip('/')}/ready", "the service")
@@ -140,10 +146,16 @@ def verdict_command(inputs: Tier2Inputs) -> list[str]:
         "--fail-under",
         str(config.fail_under),
         *[arg for tag in config.require_tags for arg in ("--require-tag", tag)],
-        "--baseline",
-        str(inputs.baseline_path),
-        "--fail-on-regression",
-        str(config.fail_on_regression),
+        *(
+            []
+            if first_baseline(inputs)
+            else [
+                "--baseline",
+                str(inputs.baseline_path),
+                "--fail-on-regression",
+                str(config.fail_on_regression),
+            ]
+        ),
         "--retry-failed",
         str(config.retry_failed),
         "--concurrency",

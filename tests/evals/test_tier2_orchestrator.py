@@ -258,3 +258,19 @@ async def test_should_return_the_exit_code_and_stdout_of_the_child_process(
         [sys.executable, "-c", "print('{}'); raise SystemExit(3)"], {}, tmp_path
     )
     assert (code, out.strip()) == (3, "{}")
+
+
+async def test_should_skip_the_regression_check_when_exporting_the_first_baseline(
+    tmp_path: Path,
+) -> None:
+    inputs = dataclasses.replace(
+        _inputs(tmp_path, baseline=False), export_baseline=tmp_path / "baseline.json"
+    )
+    runner, calls = _verdict(0, [])
+
+    report = await _run(tmp_path, runner, inputs=inputs)
+
+    assert report.passed
+    assert "--baseline" not in calls[0]
+    assert "--fail-on-regression" not in calls[0]
+    assert calls[0][-2:] == ["--export-baseline", str(tmp_path / "baseline.json")]
