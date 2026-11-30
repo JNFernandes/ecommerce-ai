@@ -33,10 +33,11 @@ class BodySizeLimitMiddleware:
         self._reject = reject
 
     def _limited(self, scope: Scope) -> bool:
+        # A ``lifespan`` scope has no path: it must pass through, or uvicorn skips startup.
+        if scope["type"] != "http":
+            return False
         path = str(scope["path"])
-        return scope["type"] == "http" and (
-            path == self._prefix or path.startswith(self._prefix + "/")
-        )
+        return path == self._prefix or path.startswith(self._prefix + "/")
 
     def _declared_too_large(self, scope: Scope) -> bool:
         declared = Headers(scope=scope).get("content-length")
