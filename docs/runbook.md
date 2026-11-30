@@ -166,7 +166,7 @@ outcome, latency, never evidence or explanation): `docker compose logs ai | Sele
 Only after a deliberate change (prompt, model, tool or gatekeeper) whose Tier 2 run is green:
 
 ```powershell
-# with the stub, the service and VERDICT_DIR/VERDICT_PYTHON set up as in the README (step 8)
+# with the stub, the service and VERDICT_DIR/VERDICT_PYTHON set up as in docs/evals.md (Tier 2 on Windows)
 uv run python -m ecommerce_ai.evals run --tier 2 --export-baseline evals/baseline.json
 git add evals/baseline.json; git commit -m "test(US-09): export eval baseline"
 ```

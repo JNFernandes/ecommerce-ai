@@ -156,30 +156,9 @@ Invoke-RestMethod "http://localhost:8002/usage/summary?groupBy=kind" -Headers @{
 uv run python -m ecommerce_ai.evals run --tier 1
 ```
 
-Tier 2 uses the real model (≈ US$0.04, about 5 minutes) against the in-repo stub platform. It
-needs port 8002, a throwaway PostgreSQL and a checkout of
-[verdict](https://github.com/JNFernandes/verdict) at the pinned SHA. Run it in three terminals:
-
-```powershell
-# Terminal A: free port 8002, prepare verdict and a throwaway database
-docker compose -f ..\ecommerce-infra\docker-compose.yml --profile apps stop ai
-git clone https://github.com/JNFernandes/verdict.git ..\verdict
-git -C ..\verdict checkout (Get-Content evals\config.json | ConvertFrom-Json).verdict_ref
-uv venv ..\verdict\backend\.venv
-uv pip install --python ..\verdict\backend\.venv\Scripts\python.exe -r ..\verdict\backend\requirements.txt
-docker run -d --name ai-eval-pg -e POSTGRES_PASSWORD=eval -p 5440:5432 postgres:16-alpine
-# Terminal B: the stub platform
-uv run python -m ecommerce_ai.evals.stub_platform --port 9100
-# Terminal C: the service with the eval settings (set the key as in step 1)
-$env:DATABASE_URL = 'postgresql://postgres:eval@localhost:5440/postgres'
-uv run --env-file evals/eval.env python -m ecommerce_ai migrate
-uv run --env-file evals/eval.env python -m ecommerce_ai
-# Terminal A: run it (set the key as in step 1 here too)
-$env:VERDICT_DIR = (Resolve-Path ..\verdict\backend).Path
-$env:VERDICT_PYTHON = (Resolve-Path ..\verdict\backend\.venv\Scripts\python.exe).Path
-uv run python -m ecommerce_ai.evals run --tier 2 --report-dir eval-out
-docker rm -f ai-eval-pg
-```
+Tier 2 uses the real model (≈ US$0.04, about 5 minutes) against the in-repo stub platform,
+a throwaway PostgreSQL and [verdict](https://github.com/JNFernandes/verdict) at the pinned SHA.
+Copy-paste PowerShell steps: [docs/evals.md](docs/evals.md#tier-2-on-windows-powershell).
 
 ## Security model
 
