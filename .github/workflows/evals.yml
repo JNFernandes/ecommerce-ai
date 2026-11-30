@@ -108,7 +108,9 @@ jobs:
           echo "::error::the service did not become ready"; exit 1
       - name: Tier 2 evals
         if: steps.gate.outputs.run == 'true'
-        run: uv run python -m ecommerce_ai.evals run --tier 2 --report-dir eval-report
+        # Same settings as the service (model id, budgets): the runner builds the in-process
+        # triage model from them, and CI has no .env file.
+        run: uv run --env-file evals/eval.env python -m ecommerce_ai.evals run --tier 2 --report-dir eval-report
       - name: Report to the job summary
         if: ${{ always() && steps.gate.outputs.run == 'true' && hashFiles('eval-report/tier2.md') != '' }}
         run: cat eval-report/tier2.md >> "$GITHUB_STEP_SUMMARY"

@@ -33,7 +33,7 @@ workflow cannot set this itself.
    `uv run --env-file evals/eval.env python -m ecommerce_ai migrate` and
    `uv run --env-file evals/eval.env python -m ecommerce_ai` (with `DATABASE_URL` and
    `ANTHROPIC_API_KEY` exported).
-4. `uv run python -m ecommerce_ai.evals run --tier 2 [--report-dir out]`.
+4. `uv run --env-file evals/eval.env python -m ecommerce_ai.evals run --tier 2 [--report-dir out]`.
 
 Order: preflight (stub `/health`, service `/ready`, a valid `evals/baseline.json`, `VERDICT_DIR`,
 the API key; any failure → exit 2) → reset the stub's mutations → verdict (`--fail-under 0.9
@@ -72,7 +72,7 @@ uv run --env-file evals/eval.env python -m ecommerce_ai
 # Terminal A: run it
 $env:VERDICT_DIR = (Resolve-Path ..\verdict\backend).Path
 $env:VERDICT_PYTHON = (Resolve-Path ..\verdict\backend\.venv\Scripts\python.exe).Path
-uv run python -m ecommerce_ai.evals run --tier 2 --report-dir eval-out
+uv run --env-file evals/eval.env python -m ecommerce_ai.evals run --tier 2 --report-dir eval-out
 docker rm -f ai-eval-pg
 ```
 
@@ -124,7 +124,7 @@ absorbs single flakes in normal runs.
 
 ## Baseline
 
-`uv run python -m ecommerce_ai.evals run --tier 2 --export-baseline evals/baseline.json`, then
+`uv run --env-file evals/eval.env python -m ecommerce_ai.evals run --tier 2 --export-baseline evals/baseline.json`, then
 commit it on its own (`test(US-09): export eval baseline`). Tier 2 refuses to start without a
 valid baseline. Changing the baseline or a threshold needs a PR (constitution VI).
 
