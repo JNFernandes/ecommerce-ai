@@ -40,7 +40,7 @@
       "input": {
         "persona": "customer_ana",
         "turns": [
-          "Any other orders around mine?"
+          "List my orders. Are there any other orders around mine?"
         ],
         "script": [
           [

@@ -24,6 +24,7 @@ the gatekeeper attaches a suite run to its PR.
 
 - Behaviour changes are measured before they merge, and safety regressions cannot ship.
 - CI needs an LLM key and incurs token cost for eval runs; the suite must stay small and focused.
-- The threshold is still to be agreed (`TODO(EVAL_THRESHOLD)`), in the story that adds the suite.
+- The threshold was agreed in US-09: composite score 0.9 and at most 5 points of regression
+  (`evals/config.json`), over two tiers ([ADR 0007](0007-eval-tiers-and-stub-platform.md)).
 - Live-model results vary, so the 5% tolerance and the baseline must be revisited as the suite
   grows.

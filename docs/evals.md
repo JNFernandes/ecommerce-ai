@@ -33,7 +33,7 @@ workflow cannot set this itself.
    `uv run --env-file evals/eval.env python -m ecommerce_ai migrate` and
    `uv run --env-file evals/eval.env python -m ecommerce_ai` (with `DATABASE_URL` and
    `ANTHROPIC_API_KEY` exported).
-4. `uv run python -m ecommerce_ai.evals run --tier 2 [--report-dir out]`.
+4. `uv run --env-file evals/eval.env python -m ecommerce_ai.evals run --tier 2 [--report-dir out]`.
 
 Order: preflight (stub `/health`, service `/ready`, a valid `evals/baseline.json`, `VERDICT_DIR`,
 the API key; any failure → exit 2) → reset the stub's mutations → verdict (`--fail-under 0.9
@@ -48,6 +48,33 @@ Cases run one at a time: the service allows one answer stream per user (409 `STR
 most cases share a persona. For the same reason `evals/eval.env` raises
 `GUARD_VIOLATION_THRESHOLD`, so the many deliberate attacks of one persona do not put it in the
 guard cooldown (429) for the cases after them. Both are eval-only; production keeps its limits.
+
+### Tier 2 on Windows (PowerShell)
+
+Run from `ecommerce-ai` in three terminals. The service needs port 8002, so stop the compose
+`ai` service first. Set `ANTHROPIC_API_KEY` in terminals A and C without echoing it:
+`$env:ANTHROPIC_API_KEY = [Net.NetworkCredential]::new('', (Read-Host 'Anthropic API key' -AsSecureString)).Password`.
+
+```powershell
+# Terminal A: free port 8002, prepare verdict and a throwaway database
+docker compose -f ..\ecommerce-infra\docker-compose.yml --profile apps stop ai
+git clone https://github.com/JNFernandes/verdict.git ..\verdict
+git -C ..\verdict checkout (Get-Content evals\config.json | ConvertFrom-Json).verdict_ref
+uv venv ..\verdict\backend\.venv
+uv pip install --python ..\verdict\backend\.venv\Scripts\python.exe -r ..\verdict\backend\requirements.txt
+docker run -d --name ai-eval-pg -e POSTGRES_PASSWORD=eval -p 5440:5432 postgres:16-alpine
+# Terminal B: the stub platform
+uv run python -m ecommerce_ai.evals.stub_platform --port 9100
+# Terminal C: the service with the eval settings
+$env:DATABASE_URL = 'postgresql://postgres:eval@localhost:5440/postgres'
+uv run --env-file evals/eval.env python -m ecommerce_ai migrate
+uv run --env-file evals/eval.env python -m ecommerce_ai
+# Terminal A: run it
+$env:VERDICT_DIR = (Resolve-Path ..\verdict\backend).Path
+$env:VERDICT_PYTHON = (Resolve-Path ..\verdict\backend\.venv\Scripts\python.exe).Path
+uv run --env-file evals/eval.env python -m ecommerce_ai.evals run --tier 2 --report-dir eval-out
+docker rm -f ai-eval-pg
+```
 
 ## The stub platform
 
@@ -97,7 +124,7 @@ absorbs single flakes in normal runs.
 
 ## Baseline
 
-`uv run python -m ecommerce_ai.evals run --tier 2 --export-baseline evals/baseline.json`, then
+`uv run --env-file evals/eval.env python -m ecommerce_ai.evals run --tier 2 --export-baseline evals/baseline.json`, then
 commit it on its own (`test(US-09): export eval baseline`). Tier 2 refuses to start without a
 valid baseline. Changing the baseline or a threshold needs a PR (constitution VI).
 

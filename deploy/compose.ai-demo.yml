@@ -1,0 +1,19 @@
+# Demo override for the `ai` service of ecommerce-infra, kept in this repository until
+# ecommerce-infra passes these variables itself (docs/known-limitations.md, follow-ups).
+# Use it together with ecommerce-infra's dev override, which publishes port 8002, from
+# ecommerce-infra:
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml \
+#     -f ../ecommerce-ai/deploy/compose.ai-demo.yml --profile apps up -d --build
+# No secret here: ANTHROPIC_API_KEY still comes only from the host environment.
+services:
+  ai:
+    environment:
+      # Each chat message reserves CHAT_REQUEST_TOKEN_CAP (20000) up front; the code default user
+      # budget (25000) refuses a user after one or two answers. Demo values, see .env.example.
+      DAILY_TOKEN_BUDGET: ${DAILY_TOKEN_BUDGET:-300000}
+      USER_DAILY_TOKEN_BUDGET: ${USER_DAILY_TOKEN_BUDGET:-150000}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-5-5}
+      LLM_EFFORT: ${LLM_EFFORT:-low}
+      # Spans on stdout (`docker compose logs ai`); none turns them off, otlp needs a collector.
+      OTEL_TRACES_EXPORTER: ${OTEL_TRACES_EXPORTER:-console}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}

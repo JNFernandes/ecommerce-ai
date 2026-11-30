@@ -128,3 +128,31 @@ def test_should_reject_the_event_when_it_breaks_the_contract(
 ) -> None:
     with pytest.raises(ValidationError):
         OrderTriageCompleted.model_validate(_payload(**overrides))
+
+
+CONTRACT_CAUSES = {
+    "PAYMENT_FAILED",
+    "INSUFFICIENT_STOCK",
+    "UNKNOWN_PRODUCT",
+    "CANCELLATION_REQUESTED",
+    "UNKNOWN",
+}
+"""`cause` values of ``ecommerce-infra/docs/events.md``; the notifications consumer is strict."""
+
+
+@pytest.mark.parametrize("cause", list(TriageCause))
+def test_should_publish_the_stored_cause_unchanged_when_it_is_in_the_contract(
+    cause: TriageCause,
+) -> None:
+    result = _result().model_copy(update={"cause": cause})
+
+    message = to_outbox_message(result, CASE.model_copy(update={"cause": cause}))
+
+    assert message.payload["cause"] == cause.value
+    assert message.payload["cause"] in CONTRACT_CAUSES
+
+
+@pytest.mark.parametrize("cause", ["STOCK_REJECTED", "CANCELLED_BY_USER"])
+def test_should_reject_a_cause_outside_the_contract_when_publishing(cause: str) -> None:
+    with pytest.raises(ValidationError):
+        OrderTriageCompleted.model_validate(_payload(cause=cause))

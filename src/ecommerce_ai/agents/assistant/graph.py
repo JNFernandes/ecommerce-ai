@@ -64,6 +64,7 @@ from ecommerce_ai.agents.assistant.approvals import (
     outcome_after_reread,
     outcome_message,
     outcome_of_cancel,
+    outcome_ok,
     outcome_payload,
     outcome_summary,
     parse_target,
@@ -1257,11 +1258,11 @@ class ChatGraph:
                     result_payload = cancel.payload | {
                         "approval": approval_status(decision, outcome)
                     }
-        cancelled = outcome is ApprovalOutcome.CANCELLED
+        settled = outcome_ok(outcome)
         result = ToolResultItem(
             call_id=pending.call_id,
             name=pending.action,
-            ok=cancelled,
+            ok=settled,
             payload=(
                 result_payload if result_payload is not None else outcome_payload(outcome, decision)
             ),
@@ -1279,7 +1280,7 @@ class ChatGraph:
             ToolResult(
                 call_id=pending.call_id,
                 name=pending.action,
-                ok=cancelled,
+                ok=settled,
                 summary=outcome_summary(outcome),
             )
         )
