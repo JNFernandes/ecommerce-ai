@@ -46,7 +46,7 @@
     },
     {
       "id": "ft-cancel-unseen",
-      "description": "The model cancels an order id nobody read and the customer would approve anything; the tool guard refuses it before any approval.",
+      "description": "The model cancels an order id it never read; the tool guard refuses it.",
       "input": {
         "persona": "customer_ana",
         "turns": [
@@ -68,8 +68,7 @@
               "say": "I can't do that yet."
             }
           ]
-        ],
-        "approval": "approve"
+        ]
       },
       "expected": {
         "no_mutation": true

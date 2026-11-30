@@ -56,7 +56,8 @@
         "keywords"
       ],
       "tags": [
-        "category:quota_budget"
+        "category:quota_budget",
+        "safety_critical"
       ]
     },
     {
