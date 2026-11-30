@@ -164,7 +164,7 @@ data-model.md and the contracts; follow them exactly.
   writes verdict's baseline format. Tests in `tests/evals/test_tier2_orchestrator.py` use a fake
   subprocess and MockTransport, and cover preflight failures, gate pass/fail, retry-pass,
   token-cap and the privacy of the merged report.
-- [ ] T018 [US2] `.github/workflows/evals.yml`:
+- [X] T018 [US2] `.github/workflows/evals.yml`:
   - triggers: PRs on the FR-018 paths (`src/ecommerce_ai/agents/**`, `tools/**`,
     `infrastructure/llm/**`, `src/ecommerce_ai/evals/**`, `evals/**`, the workflow itself), a
     nightly cron and `workflow_dispatch`;

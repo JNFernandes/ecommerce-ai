@@ -1,0 +1,120 @@
+# Tier 2 evals (US-09): the real model against the running service and the stub platform, gated
+# by verdict at the SHA pinned in evals/config.json (`verdict_ref`). Skips with success, and a
+# notice, when ANTHROPIC_API_KEY is not available (forks) or verdict is not pinned yet.
+name: Evals
+
+on:
+  pull_request:
+    paths:
+      - "src/ecommerce_ai/agents/**"
+      - "src/ecommerce_ai/tools/**"
+      - "src/ecommerce_ai/infrastructure/llm/**"
+      - "src/ecommerce_ai/evals/**"
+      - "evals/**"
+      - ".github/workflows/evals.yml"
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tier2:
+    name: Eval Tier 2
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: eval
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:eval@localhost:5432/postgres
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Decide whether Tier 2 can run
+        id: gate
+        run: |
+          ref="$(jq -r '.verdict_ref // ""' evals/config.json)"
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::notice::ANTHROPIC_API_KEY is not available (fork?): Tier 2 evals skipped."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          elif [ -z "$ref" ]; then
+            echo "::notice::verdict_ref is not pinned in evals/config.json: Tier 2 evals skipped."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        if: steps.gate.outputs.run == 'true'
+        with:
+          version: "0.11.21"
+          enable-cache: true
+      - name: Install (locked)
+        if: steps.gate.outputs.run == 'true'
+        run: uv sync --locked
+      - name: Install verdict at the pinned SHA
+        if: steps.gate.outputs.run == 'true'
+        env:
+          VERDICT_REF: ${{ steps.gate.outputs.ref }}
+        run: |
+          git init -q "$RUNNER_TEMP/verdict"
+          cd "$RUNNER_TEMP/verdict"
+          git fetch -q --depth 1 https://github.com/JNFernandes/verdict.git "$VERDICT_REF"
+          git checkout -q FETCH_HEAD
+          cd backend
+          uv venv -q .venv
+          if [ -f requirements.txt ]; then
+            uv pip install -q --python .venv/bin/python -r requirements.txt
+          else
+            uv pip install -q --python .venv/bin/python .
+          fi
+          {
+            echo "VERDICT_DIR=$RUNNER_TEMP/verdict/backend"
+            echo "VERDICT_PYTHON=$RUNNER_TEMP/verdict/backend/.venv/bin/python"
+          } >> "$GITHUB_ENV"
+      - name: Start the stub platform
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          nohup uv run python -m ecommerce_ai.evals.stub_platform --port 9100 > "$RUNNER_TEMP/stub.log" 2>&1 &
+          for _ in $(seq 1 30); do
+            curl -fsS http://127.0.0.1:9100/health > /dev/null && exit 0
+            sleep 1
+          done
+          echo "::error::the stub platform did not start"; exit 1
+      - name: Migrate and start the service
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          uv run --env-file evals/eval.env python -m ecommerce_ai migrate
+          nohup uv run --env-file evals/eval.env python -m ecommerce_ai > "$RUNNER_TEMP/service.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:8002/ready > /dev/null && exit 0
+            sleep 1
+          done
+          echo "::error::the service did not become ready"; exit 1
+      - name: Tier 2 evals
+        if: steps.gate.outputs.run == 'true'
+        run: uv run python -m ecommerce_ai.evals run --tier 2 --report-dir eval-report
+      - name: Report to the job summary
+        if: ${{ always() && steps.gate.outputs.run == 'true' && hashFiles('eval-report/tier2.md') != '' }}
+        run: cat eval-report/tier2.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() && steps.gate.outputs.run == 'true' }}
+        with:
+          name: eval-tier2-report
+          path: eval-report/tier2.json
+          if-no-files-found: ignore
