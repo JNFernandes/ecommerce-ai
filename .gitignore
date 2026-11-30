@@ -29,3 +29,7 @@ htmlcov/
 *.swp
 .DS_Store
 Thumbs.db
+
+# Eval run reports (US-09)
+eval-out/
+eval-report/
