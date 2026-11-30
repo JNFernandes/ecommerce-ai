@@ -87,5 +87,6 @@ valid baseline. Changing the baseline or a threshold needs a PR (constitution VI
 
 - Model `claude-haiku-5-5`, judge `claude-sonnet-5-5` (`evals/config.json`). Estimated cost
   ≈ US$0.15 per Tier 2 run (research R8). Measured cost: _pending the first Tier 2 run (T019)_.
-- verdict SHA: _pending the verdict PR that adds `--retry-failed`, `--concurrency` and
-  `--case-timeout` (T001)_. Until `verdict_ref` is set, `evals.yml` skips with a notice.
+- verdict SHA: `b1934451afd8e7e562d34b0e7ba8c5d60700e6c8` (`verdict_ref`; verdict PR #1 added `--retry-failed`,
+  `--concurrency` and `--case-timeout`). Upgrading verdict is a PR that changes this pin.
+  `evals.yml` skips with a notice when `verdict_ref` is empty or the API key is missing.

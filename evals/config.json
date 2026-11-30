@@ -10,5 +10,5 @@
   "token_cap": 2000000,
   "stub_url": "http://127.0.0.1:9100",
   "service_url": "http://127.0.0.1:8002",
-  "verdict_ref": null
+  "verdict_ref": "b1934451afd8e7e562d34b0e7ba8c5d60700e6c8"
 }

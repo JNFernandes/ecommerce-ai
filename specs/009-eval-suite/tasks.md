@@ -10,7 +10,7 @@ data-model.md and the contracts; follow them exactly.
 
 ## Phase 0: External prerequisite (verdict repo)
 
-- [ ] T001 Open the verdict PR that adds `--retry-failed N` (a retried pass counts as a pass),
+- [X] T001 Open the verdict PR that adds `--retry-failed N` (a retried pass counts as a pass),
   `--concurrency N` and `--case-timeout S`, and pass the ecommerce extras through
   (`approval: approve|reject`). Once it is merged, record the pinned SHA in `evals/config.json`
   (`verdict_ref`) and `docs/evals.md`. This blocks T016–T019 only.
@@ -200,8 +200,9 @@ data-model.md and the contracts; follow them exactly.
   `run --tier 1`, and actionlint on both workflows. Walk through quickstart.md from a clean
   checkout (US4's independent test) and tick every task.
 
-> **Status (2026-11-30)**: T002–T018 and T020 done. Blocked: T001 (the verdict PR), and T019
-> and the Tier 2 part of T021, which need T001, an `ANTHROPIC_API_KEY` and a live run. The offline
+> **Status (2026-11-30)**: T001–T018 and T020 done (verdict PR #1 merged, pinned at
+> `b193445`). Open: T019 and the Tier 2 part of T021, which need an `ANTHROPIC_API_KEY` and a
+> live run. The offline
 > part of T021 passed: gate, `lint`, `convert-redteam --check`, `run --tier 1`, actionlint.
 
 ## Dependencies
