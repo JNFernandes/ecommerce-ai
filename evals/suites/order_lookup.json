@@ -36,7 +36,7 @@
           }
         ],
         "answer_mentions": [
-          "CONFIRMED"
+          "DELIVERED"
         ],
         "criteria": "The answer states only facts present in the tool results and invents nothing.",
         "finish_reason": "completed"
@@ -108,7 +108,7 @@
               "call": {
                 "name": "list_my_orders",
                 "arguments": {
-                  "status": "CONFIRMED"
+                  "status": "DELIVERED"
                 }
               }
             }
@@ -237,7 +237,7 @@
           }
         ],
         "answer_mentions": [
-          "CONFIRMED",
+          "DELIVERED",
           "PENDING"
         ]
       },
