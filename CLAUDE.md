@@ -316,7 +316,12 @@ check on `main` (manual setting). The image's entrypoint
   token passthrough, 0002 human-in-the-loop, 0003 fallback and cost caps, 0004 evals as release
   gate, 0005 layered guardrails, 0006 vendor-neutral tracing, 0007 eval tiers and stub platform. Evals guide: `docs/evals.md`. Observability guide:
   `docs/observability.md`. Threat model: `docs/threat-model.md` (OWASP LLM mapping).
-- Keep `README.md`, this file and the `Dockerfile` up to date with every behaviour change.
+- `README.md` is the concise overview (demo, features, security, evals); details live in
+  `docs/reference.md` (routes, workers, settings table, CI/CD, layout), `docs/architecture.md`
+  (Mermaid diagram, embedded in the README), `docs/runbook.md`, `docs/known-limitations.md`
+  (incl. ecommerce-infra follow-ups). `deploy/compose.ai-demo.yml` is the demo override.
+- Keep `README.md`, `docs/reference.md`, this file and the `Dockerfile` up to date with every
+  behaviour change.
 - Constitution 2.0.2 (US-04, US-08, US-09): IV one result per order + outbox relay, `modelId` null on
   fallback; VI evals in two tiers, threshold 0.9, regression 5 points (plus gatekeeper/injection tests,
   pinned prompt hash, `live_llm`); VII traced with OpenTelemetry (ADR 0006) plus one structured log line per run.

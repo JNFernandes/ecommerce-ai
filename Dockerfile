@@ -48,7 +48,7 @@ ENV PATH="/app/.venv/bin:${PATH}" \
     PORT=8002
 
 # Every other setting (gateway URLs, IDENTITY_JWKS_URL, DATABASE_URL, KAFKA_BROKERS...) comes from
-# the environment at run time; see README "Configuration". No secret is baked into the image.
+# the environment at run time; see docs/reference.md "Configuration". No secret is baked into the image.
 
 USER app
 EXPOSE 8002
