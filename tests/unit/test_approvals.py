@@ -166,7 +166,8 @@ def test_should_tell_the_model_nothing_was_cancelled_for_every_other_outcome(
 ) -> None:
     payload = outcome_payload(outcome)
 
-    assert payload["error"] == outcome.value
+    key = "outcome" if outcome is ApprovalOutcome.REJECTED else "error"
+    assert payload[key] == outcome.value
     message = str(payload["message"])
     assert "not cancelled" in message or "could not be confirmed" in message
     assert outcome_summary(outcome)

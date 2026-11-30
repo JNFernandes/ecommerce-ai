@@ -14,7 +14,12 @@ from typing import Final
 import pytest
 from pydantic import BaseModel
 
-from ecommerce_ai.agents.assistant.approvals import Refusal, outcome_summary, refusal_summary
+from ecommerce_ai.agents.assistant.approvals import (
+    Refusal,
+    outcome_ok,
+    outcome_summary,
+    refusal_summary,
+)
 from ecommerce_ai.agents.assistant.gatekeeper import BLOCKED_REFUSAL
 from ecommerce_ai.agents.assistant.model import (
     ERROR_MESSAGES,
@@ -183,6 +188,13 @@ def test_should_document_every_cancel_order_summary() -> None:
     }
 
     assert all(f"`{phrase}`" in DOC for phrase in phrases)
+
+
+def test_should_report_a_rejected_approval_as_ok_like_the_contract_says() -> None:
+    ok = {outcome.value for outcome in ApprovalOutcome if outcome_ok(outcome)}
+
+    assert ok == {"cancelled", "rejected"}
+    assert "has `ok` `true` for `cancelled` and for `rejected`" in " ".join(DOC.split())
 
 
 def test_should_document_the_fixed_blocked_refusal() -> None:

@@ -130,7 +130,7 @@ _OUTCOME_RESULTS: Final[Mapping[ApprovalOutcome, str]] = MappingProxyType(
 _OUTCOME_SUMMARIES: Final[Mapping[ApprovalOutcome, str]] = MappingProxyType(
     {
         ApprovalOutcome.CANCELLED: "Order cancelled",
-        ApprovalOutcome.REJECTED: "Cancellation rejected, nothing changed",
+        ApprovalOutcome.REJECTED: "Cancellation not approved, nothing changed",
         ApprovalOutcome.NOT_CANCELLABLE: "Order cannot be cancelled",
         ApprovalOutcome.FAILED: "Cancellation could not be confirmed",
         ApprovalOutcome.EXPIRED: "Cancellation expired, nothing changed",
@@ -251,12 +251,14 @@ def outcome_payload(
     """The fixed result the model gets for an approval that did not cancel.
 
     ``approval`` states the customer's decision (``None``: closed without one) and its outcome
-    explicitly, so the answer is about what happened, never a new request for approval.
+    explicitly, so the answer is about what happened, never a new request for approval. A
+    rejection is the customer's choice, so it is stated as an ``outcome``, not an ``error``.
     """
     if outcome is ApprovalOutcome.CANCELLED:
         raise ValueError("a cancelled order's result is the Orders envelope")
+    key = "outcome" if outcome is ApprovalOutcome.REJECTED else "error"
     return {
-        "error": outcome.value,
+        key: outcome.value,
         "message": _OUTCOME_RESULTS[outcome],
         "approval": approval_status(decision, outcome),
     }
@@ -281,3 +283,15 @@ def outcome_message(outcome: ApprovalOutcome, order_id: UUID) -> str:
 def outcome_summary(outcome: ApprovalOutcome) -> str:
     """The fixed ``tool.result`` summary of an approval's outcome."""
     return _OUTCOME_SUMMARIES[outcome]
+
+
+_SETTLED_OUTCOMES: Final = frozenset({ApprovalOutcome.CANCELLED, ApprovalOutcome.REJECTED})
+
+
+def outcome_ok(outcome: ApprovalOutcome) -> bool:
+    """Whether the ``tool.result`` of ``outcome`` is ``ok`` (the decision was carried out).
+
+    A rejection is the customer's choice, not a failure: like a cancellation it is ``ok``, so
+    clients show it as a neutral outcome and the model does not see a tool error.
+    """
+    return outcome in _SETTLED_OUTCOMES

@@ -299,7 +299,10 @@ data: {"messageId":"c41a2b3c-4d5e-4f60-8a7b-9c0d1e2f3a4b","finishReason":"awaiti
 ```
 
 The decision stream starts with `approval.resolved`; `outcome` is `cancelled`, `rejected`,
-`not_cancellable` (the order is no longer `PENDING`) or `failed` (Orders could not confirm):
+`not_cancellable` (the order is no longer `PENDING`) or `failed` (Orders could not confirm).
+The following `tool.result` has `ok` `true` for `cancelled` and for `rejected`: a rejection is
+the customer's choice, a neutral outcome (`Cancellation not approved, nothing changed`), not an
+error. `not_cancellable`, `failed`, `expired` and `withdrawn` have `ok` `false`:
 
 ```text
 id: 1
@@ -335,7 +338,7 @@ is `replaced`; past 5 tool rounds
 `No orders found` (list tools: orders, products, notifications), `Order found` /
 `Order not found` (lookups: order, product), `Orders unavailable` (any other failure),
 `Request refused` (unknown tool or invalid arguments, never run). For `cancel_order`:
-`Order cancelled`, `Cancellation rejected, nothing changed`, `Order cannot be cancelled`,
+`Order cancelled`, `Cancellation not approved, nothing changed`, `Order cannot be cancelled`,
 `Cancellation could not be confirmed`, `Cancellation expired, nothing changed`,
 `Cancellation withdrawn, nothing changed`, and, when no approval was created, `Order not found`,
 `Approval already pending`, `Too many cancellation requests` (5 proposals per hour,

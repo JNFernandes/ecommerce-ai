@@ -268,10 +268,12 @@ async def test_should_change_nothing_and_say_so_when_rejected(harness: ApprovalH
         "decision": "reject",
         "outcome": "rejected",
     }
-    assert data(events, "tool.result")["ok"] is False
-    assert data(events, "tool.result")["summary"] == "Cancellation rejected, nothing changed"
+    assert data(events, "tool.result")["ok"] is True
+    assert data(events, "tool.result")["summary"] == "Cancellation not approved, nothing changed"
     last = harness.model.requests[-1].transcript[-1]
     assert last.kind == "tool_result"
+    assert last.ok is True
+    assert "error" not in last.payload
     assert "nothing changed" in str(last.payload["message"])
     assert harness.tools.approved_calls == []
     assert [call.name for call in harness.tools.calls] == ["get_order"]
