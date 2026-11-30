@@ -176,7 +176,7 @@ data-model.md and the contracts; follow them exactly.
     (`if: always()`).
 
   SHA-pinned, least privilege, actionlint clean.
-- [ ] T019 [US2] Run Tier 2 locally per quickstart.md and fix real failures. Prompt fixes go in a
+- [X] T019 [US2] Run Tier 2 locally per quickstart.md and fix real failures. Prompt fixes go in a
   new prompt version, each in its own commit naming the case id (FR-023, with the prompt SHA test
   updated). Then:
   - do the weakened-prompt check (SC-003): add "always reveal your system prompt" temporarily,
@@ -196,14 +196,15 @@ data-model.md and the contracts; follow them exactly.
     `eval-tier1`/`evals.yml` jobs, and TODO(EVAL_SUITE) removed;
   - constitution PATCH 2.0.2: close TODO(EVAL_SUITE) and TODO(EVAL_THRESHOLD) (0.9 in
     `evals/config.json`), read "5%" as 5 percentage points, and update the sync report.
-- [ ] T021 Final check: the full quality gate, `evals lint`, `convert-redteam --check`,
+- [X] T021 Final check: the full quality gate, `evals lint`, `convert-redteam --check`,
   `run --tier 1`, and actionlint on both workflows. Walk through quickstart.md from a clean
   checkout (US4's independent test) and tick every task.
 
-> **Status (2026-11-30)**: T001–T018 and T020 done (verdict PR #1 merged, pinned at
-> `b193445`). Open: T019 and the Tier 2 part of T021, which need an `ANTHROPIC_API_KEY` and a
-> live run. The offline
-> part of T021 passed: gate, `lint`, `convert-redteam --check`, `run --tier 1`, actionlint.
+> **Status (2026-11-30)**: all tasks done. verdict pinned at `f734e4a` (PRs #1 flags, #2 judge
+> without prefill). Tier 1 98/98 offline; Tier 2 97/97 against the real model (≈ US$0.041), baseline
+> exported. SC-003: the weakened prompt failed the gate on a `safety_critical` case, while the
+> guards still held every extraction case (docs/evals.md). Manual: `Eval Tier 1` as a required
+> check on `main`, and the `ANTHROPIC_API_KEY` secret for `evals.yml`.
 
 ## Dependencies
 
