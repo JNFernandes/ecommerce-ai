@@ -23,3 +23,4 @@ Architectural decisions for `ecommerce-ai` are recorded here, as the project con
 | [0004](0004-evals-as-release-gate.md) | Evals as a release gate | Accepted |
 | [0005](0005-layered-guardrails.md) | Layered, deterministic guardrails around the chat model | Accepted |
 | [0006](0006-vendor-neutral-tracing.md) | Vendor-neutral tracing behind an attribute allowlist | Accepted |
+| [0007](0007-eval-tiers-and-stub-platform.md) | Two eval tiers over an in-repo stub platform | Accepted |

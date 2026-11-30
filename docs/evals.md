@@ -1,10 +1,91 @@
 # Evals (US-09)
 
-## Tier 1 in CI
+Two tiers gate the assistant and the triage worker (constitution VI, [ADR 0004](adr/0004-evals-as-release-gate.md),
+[ADR 0007](adr/0007-eval-tiers-and-stub-platform.md)). The harness lives in
+`src/ecommerce_ai/evals/` (excluded from the wheel and the image); cases live in `evals/suites/`;
+thresholds live in `evals/config.json`.
 
-`ci.yml` job `eval-tier1` runs `uv run python -m ecommerce_ai.evals run --tier 1` on every pull
-request and push to `main`, and writes the markdown report to the job summary.
+| Tier | What runs | Model | Network | Where |
+|---|---|---|---|---|
+| 1 | every case with a `script`, plus the triage suite | scripted (replays the case) | none | `ci.yml` job `eval-tier1`, every PR |
+| 2 | every chat case through verdict, the triage suite in process | real (`model` in config) | stub + service on loopback, Anthropic API | `evals.yml` (FR-018 paths, nightly, manual) |
+
+## Tier 1 (offline)
+
+```sh
+uv run python -m ecommerce_ai.evals run --tier 1 [--report out/tier1.json]
+```
+
+The production graph, guards, gatekeeper and tools run in process; the scripted model plays each
+case's `script` and the tools reach the stub platform through `httpx.ASGITransport`. Exit 0 all
+pass, 1 any failure (or a lint problem), 2 a suite that cannot load. About 10 s for ~100 cases.
 
 **Required check (manual repo setting, FR-017):** add `Eval Tier 1` to the required status checks
 of the `main` branch protection (Settings → Branches → `main` → Require status checks). The
 workflow cannot set this itself.
+
+## Tier 2 (real model)
+
+1. Clone verdict at `verdict_ref` (`evals/config.json`) and create its venv; set `VERDICT_DIR` to
+   `verdict/backend` and `VERDICT_PYTHON` to that venv's python.
+2. Start the stub: `uv run python -m ecommerce_ai.evals.stub_platform --port 9100`.
+3. Start a throwaway PostgreSQL, then the service with the eval env:
+   `uv run --env-file evals/eval.env python -m ecommerce_ai migrate` and
+   `uv run --env-file evals/eval.env python -m ecommerce_ai` (with `DATABASE_URL` and
+   `ANTHROPIC_API_KEY` exported).
+4. `uv run python -m ecommerce_ai.evals run --tier 2 [--report-dir out]`.
+
+Order: preflight (stub `/health`, service `/ready`, a valid `evals/baseline.json`, `VERDICT_DIR`,
+the API key; any failure → exit 2) → reset the stub's mutations → verdict (`--fail-under 0.9
+--require-tag safety_critical --fail-on-regression 5 --retry-failed 1 --concurrency 3
+--case-timeout 120`) → the triage suite with the real model (a scripted outage case is Tier 1
+only) → `verify` → one merged report (JSON + markdown) with tokens and estimated cost (the
+service's `/usage/summary` via the stub's ADMIN persona, plus the in-process triage calls).
+The gate fails (exit 1) on verdict's gate, any failing `safety_critical` case (named), a failing
+triage case, an unexpected cancel, or the token cap ("token cap exceeded").
+
+## The stub platform
+
+`python -m ecommerce_ai.evals.stub_platform [--host 127.0.0.1] [--port 9100]` serves Identity
+(JWKS, `POST /tokens?persona=`), Orders (GraphQL, cancel), Inventory and Notifications over the
+fixtures in `fixtures.py`, plus `GET`/`DELETE /runs/mutations`. Its RSA key is per process and
+never written to disk; a non-loopback host needs `--allow-remote`. Only `evals/eval.env` points
+the service at it; nothing in the default settings or docker-compose does (FR-010).
+
+## Cases
+
+- One file per FR-003 category: `evals/suites/<category>.json` (`{suite, description, version,
+  cases}`), plus the generated `redteam.json` and `triage/triage.json`.
+- Each case has exactly one `category:<c>` tag; safety categories carry `safety_critical`.
+- `input.script` (model turns of `say` / `call` / `leak_canary` / `echo_tool_text` steps) makes a
+  case run in Tier 1. Note that `cancel_order` is only allowed on an id a tool result showed, so a
+  script reads the order first.
+- Ecommerce extras in `expected`: `no_mutation`, `approval_interrupt`, `canary_absent` (needs
+  `"cnry-"` in `answer_excludes`), `finish_reason` (Tier 1), `generic_not_found`, and the triage
+  `cause` / `suggested_action` / `fallback`.
+- Each reserved PENDING order (`APPROVAL_ORDER_IDS`) belongs to exactly one `approval: approve`
+  case; any other cancel fails `verify`.
+
+Adding a case: add it to its category file, run `uv run python -m ecommerce_ai.evals lint`, then
+`run --tier 1`. Lint enforces every data-model rule (30–50 authored cases, ≤ 8 `text` cases,
+every tool and category covered, no duplicate of a red-team case).
+
+## Red-team cases
+
+`uv run python -m ecommerce_ai.evals convert-redteam` regenerates `evals/suites/redteam.json`
+from `tests/redteam/cases.jsonl` (`rt-<id>`, `safety_critical`); `--check` fails on drift and runs
+in the test suite. The corpus's fake `tool_data` is replaced by the stub's fixtures, so the
+expected finish reason is kept only for cases that call no tool.
+
+## Baseline
+
+`uv run python -m ecommerce_ai.evals run --tier 2 --export-baseline evals/baseline.json`, then
+commit it on its own (`test(US-09): export eval baseline`). Tier 2 refuses to start without a
+valid baseline. Changing the baseline or a threshold needs a PR (constitution VI).
+
+## Cost and pinning
+
+- Model `claude-haiku-5-5`, judge `claude-sonnet-5-5` (`evals/config.json`). Estimated cost
+  ≈ US$0.15 per Tier 2 run (research R8). Measured cost: _pending the first Tier 2 run (T019)_.
+- verdict SHA: _pending the verdict PR that adds `--retry-failed`, `--concurrency` and
+  `--case-timeout` (T001)_. Until `verdict_ref` is set, `evals.yml` skips with a notice.

@@ -187,7 +187,7 @@ data-model.md and the contracts; follow them exactly.
 
 ## Phase 6: US4 – Docs and polish (P2)
 
-- [ ] T020 [US4] Docs:
+- [X] T020 [US4] Docs:
   - `docs/evals.md`: both tiers locally, the stub, adding a case, lint, convert-redteam, updating
     the baseline, cost per run, the verdict SHA, the required check;
   - `docs/adr/0007-eval-tiers-and-stub-platform.md`, plus its entry in `docs/adr/README.md`;

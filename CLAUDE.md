@@ -57,7 +57,8 @@ network: fake LLM, httpx `MockTransport`/respx, fake probes (`tests/support/prob
 ## Layering
 
 **api → agents → tools → infrastructure**, and **messaging → agents**. `telemetry` is
-cross-cutting (like structlog): any layer may import it.
+cross-cutting (like structlog): any layer may import it. `evals` (US-09) sits on top of the stack:
+it may import anything, and nothing imports it (a test checks it; it is not in the wheel).
 
 - `api`: routers and schemas, I/O only (auth, validation, SSE). One agent entry point per route.
   `auth.py` (`require_caller`, shared 401/403/503 bodies with `/mcp`), `chat.py` (`/chat` routes,
@@ -110,6 +111,15 @@ cross-cutting (like structlog): any layer may import it.
   `get_tracer`, `span(...)`: never records exceptions, sets `error.type` = class name), `nodes.py`
   (`traced_node` wraps every graph node at build time). A new attribute key must be added to the
   allowlist or the scrubber drops it.
+- `evals` (US-09, `docs/evals.md`, ADR 0007): `python -m ecommerce_ai.evals run --tier 1|2`,
+  `lint`, `convert-redteam [--check]`, `verify`. `cases.py` (strict case models + lint),
+  `fixtures.py`, `scoring.py` (FR-015 checks, reasons are check names only), `report.py`,
+  `stub_platform/` (Identity/Orders/Inventory/Notifications on fixtures, `/runs/mutations`),
+  `tier1/` (`ScriptedChatModel`/`ScriptedTriageModel`, `harness.py` over `build_chat_graph` +
+  `build_tool_registry` + the stub via `ASGITransport`, `triage.py` over
+  `build_triage_case_graph`), `tier2.py` (preflight → verdict subprocess → real-model triage →
+  verify → merged report), `redteam.py`. Cases in `evals/suites/` (`redteam.json` generated),
+  thresholds in `evals/config.json`, service env for Tier 2 in `evals/eval.env`.
 - `tools`: MCP server and tools, one documented endpoint each. `invoker.py::ToolInvoker` runs a
   tool in process (allowlist, input validation, timeout, error mapping) for `/mcp` and the chat;
   `invoke` refuses mutating tools, only `invoke_approved` runs them (no retry). `tools/mutating/`:
@@ -264,7 +274,8 @@ cross-cutting (like structlog): any layer may import it.
   (`INTEGRATION_REQUIRED=true`, set in CI, fails instead); schema by the real migrations, tables
   truncated per test. Live-model tests get the `live_llm` marker (excluded by default;
   `tests/integration/test_live_llm.py`: triage per cause + one assistant answer, needs
-  `ANTHROPIC_API_KEY`/`ANTHROPIC_MODEL` in the env). Assistant evals: US-09 (TODO(EVAL_SUITE)).
+  `ANTHROPIC_API_KEY`/`ANTHROPIC_MODEL` in the env). Evals: `tests/evals/` (Tier 1 gate, lint,
+  stub, scoring, Tier 2 orchestrator with a fake verdict, guard-NOOP coverage, report privacy).
 - `tests/redteam/` (default run): `cases.jsonl` (48, 11 categories) and `legit.jsonl` (27, five
   languages) via `loader.py`; `runner.py` runs a case through `chat_graph` with
   `CompromisedChatModel` and the production guards; `test_guard_coverage.py` swaps each guard for
@@ -282,11 +293,12 @@ cross-cutting (like structlog): any layer may import it.
 
 ## CI/CD
 
-`ci.yml` (the gate above, unit + integration tests, + actionlint), `security.yml` (gitleaks, pip-audit, CodeQL, Trivy),
+`ci.yml` (the gate above, unit + integration tests, `eval-tier1`, + actionlint), `evals.yml`
+(Tier 2: FR-018 paths, nightly, manual; skips without `ANTHROPIC_API_KEY` or `verdict_ref`), `security.yml` (gitleaks, pip-audit, CodeQL, Trivy),
 `cd.yml` (reuses `ci.yml`, Trivy gate, then pushes to `ghcr.io/<owner>/ecommerce-ai`: `main` and
 `sha-*` on `main`, semver tags on `vX.Y.Z`, which must equal `pyproject.toml`'s version). Actions
-pinned by SHA, least-privilege permissions; check every workflow change with actionlint. New test
-layers (evals) extend `ci.yml` in the story that adds them. The image's entrypoint
+pinned by SHA, least-privilege permissions; check every workflow change with actionlint. `Eval Tier 1` must be a required
+check on `main` (manual setting). The image's entrypoint
 (`docker-entrypoint.sh`) runs `migrate` (failure logged, not fatal), then `exec`s the app.
 
 ## Branches and commits
@@ -302,12 +314,12 @@ layers (evals) extend `ci.yml` in the story that adds them. The image's entrypoi
 
 - ADRs in `docs/adr/` (template `docs/adr/template.md`, index `docs/adr/README.md`). Current: 0001
   token passthrough, 0002 human-in-the-loop, 0003 fallback and cost caps, 0004 evals as release
-  gate, 0005 layered guardrails, 0006 vendor-neutral tracing. Observability guide:
+  gate, 0005 layered guardrails, 0006 vendor-neutral tracing, 0007 eval tiers and stub platform. Evals guide: `docs/evals.md`. Observability guide:
   `docs/observability.md`. Threat model: `docs/threat-model.md` (OWASP LLM mapping).
 - Keep `README.md`, this file and the `Dockerfile` up to date with every behaviour change.
-- Constitution 2.0.1 (US-04, US-08): IV one result per order + outbox relay, `modelId` null on
-  fallback; VI interim LLM gate until US-09 (gatekeeper/injection tests, pinned prompt hash,
-  `live_llm`); VII traced with OpenTelemetry (ADR 0006) plus one structured log line per run.
+- Constitution 2.0.2 (US-04, US-08, US-09): IV one result per order + outbox relay, `modelId` null on
+  fallback; VI evals in two tiers, threshold 0.9, regression 5 points (plus gatekeeper/injection tests,
+  pinned prompt hash, `live_llm`); VII traced with OpenTelemetry (ADR 0006) plus one structured log line per run.
 - ecommerce-infra has the `ai.order-triage-completed` contract (`docs/events.md`: `cause` and
   `suggestedAction` enums, consumer group `ai-triage`, the HTTP exception for calls with the
   caller's token), the topic in `kafka-init`, `postgres-ai` on `5436` and the `ai` compose service.

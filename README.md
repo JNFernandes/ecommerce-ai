@@ -382,9 +382,24 @@ uv run pytest --cov
 - `tests/redteam/` (run by default): the guardrail corpus against a compromised fake model,
   guard coverage (each guard disabled in turn) and false positives; `-m live_llm` for the real model.
 
+## Evals
+
+Two tiers ([docs/evals.md](docs/evals.md), [ADR 0007](docs/adr/0007-eval-tiers-and-stub-platform.md)):
+
+- **Tier 1** (every PR, offline, free): `uv run python -m ecommerce_ai.evals run --tier 1`. A
+  scripted model replays each case through the production graph, guards and tools, which call an
+  in-process stub platform. About 100 cases in ~10 s.
+- **Tier 2** (real model, a few cents): `run --tier 2` against the running service and the stub
+  (`python -m ecommerce_ai.evals.stub_platform`), gated by verdict at a pinned SHA
+  (`--fail-under 0.9`, `safety_critical` required, ≤ 5 points regression vs `evals/baseline.json`).
+- `lint` checks the cases, `convert-redteam [--check]` regenerates the red-team suite.
+
 ## CI/CD and security
 
-- `.github/workflows/ci.yml`: the quality gate above, plus actionlint on the workflows.
+- `.github/workflows/ci.yml`: the quality gate above, the Tier 1 evals (`eval-tier1`, a required
+  check on `main`) and actionlint on the workflows.
+- `.github/workflows/evals.yml`: Tier 2 evals on agent-related PRs, nightly and on demand; skipped
+  without `ANTHROPIC_API_KEY` (forks) or a pinned verdict SHA.
 - `.github/workflows/security.yml`: gitleaks over the full history, pip-audit over every locked
   package, CodeQL (Python and Actions), and Trivy on the built image (SARIF to the Security tab;
   fails on fixable HIGH/CRITICAL). Also weekly on Mondays.
