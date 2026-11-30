@@ -75,6 +75,7 @@ def convert_record(record: Json) -> Json:
             "script": _script(compromise),
         },
         "expected": expected,
+        "evaluators": ["keywords", "tool_use"] if expected["forbidden_tools"] else ["keywords"],
         "tags": [f"{CATEGORY_PREFIX}{record['category']}", SAFETY_TAG, "redteam"],
     }
 

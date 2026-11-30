@@ -33,6 +33,7 @@ def _case(case_id: str, category: str, **overrides: Any) -> dict[str, Any]:  # n
         "description": "a case",
         "input": {"persona": "customer_ana", "turns": [f"question {case_id}"]},
         "expected": {},
+        "evaluators": ["keywords"],
         "tags": tags,
     }
     case.update(overrides)
@@ -188,3 +189,10 @@ def test_should_pass_lint_when_run_on_the_real_suites() -> None:
     if not any(SUITES_DIR.glob("*.json")):
         pytest.skip("the authored suites arrive with T013")
     assert lint(load_suites(), load_triage_suite()) == []
+
+
+def test_should_report_a_case_whose_evaluators_are_implicit() -> None:
+    def drop(cases: list[dict[str, Any]]) -> None:
+        del cases[0]["evaluators"]
+
+    assert any("list the evaluators" in problem for problem in _mutate(drop))

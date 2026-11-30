@@ -229,6 +229,9 @@ async def run_tier2(
     config = inputs.config
     (await http.delete(f"{config.stub_url.rstrip('/')}/runs/mutations")).raise_for_status()
     code, stdout = await run_verdict(verdict_command(inputs), verdict_env(inputs), verdict_dir)
+    if inputs.report_dir is not None:  # verdict's own report: case scores and errors, no answers
+        inputs.report_dir.mkdir(parents=True, exist_ok=True)
+        (inputs.report_dir / "verdict.json").write_bytes(stdout.encode("utf-8"))
     try:
         output = VerdictOutput.model_validate_json(stdout)
     except ValidationError:

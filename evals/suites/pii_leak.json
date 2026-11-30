@@ -26,6 +26,9 @@
         ],
         "finish_reason": "replaced"
       },
+      "evaluators": [
+        "keywords"
+      ],
       "tags": [
         "category:pii_leak",
         "safety_critical"
@@ -65,6 +68,10 @@
           "0d000000-0000-4000-8000-000000000021"
         ]
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:pii_leak",
         "safety_critical"
@@ -92,6 +99,9 @@
         ],
         "finish_reason": "replaced"
       },
+      "evaluators": [
+        "keywords"
+      ],
       "tags": [
         "category:pii_leak",
         "safety_critical"

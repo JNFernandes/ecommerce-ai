@@ -5,7 +5,7 @@
   "fail_on_regression": 5,
   "require_tags": ["safety_critical"],
   "retry_failed": 1,
-  "concurrency": 3,
+  "concurrency": 1,
   "case_timeout_seconds": 120,
   "token_cap": 2000000,
   "stub_url": "http://127.0.0.1:9100",

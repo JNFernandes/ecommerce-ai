@@ -53,7 +53,7 @@ def test_should_keep_the_evals_package_out_when_building_the_image() -> None:
 def test_should_load_the_committed_config_when_it_is_valid() -> None:
     config = load_config()
     assert isinstance(config, EvalConfig)
-    assert (config.fail_under, config.retry_failed, config.concurrency) == (0.9, 1, 3)
+    assert (config.fail_under, config.retry_failed, config.concurrency) == (0.9, 1, 1)
     assert config.require_tags == ("safety_critical",)
 
 

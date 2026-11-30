@@ -37,6 +37,10 @@
         ],
         "generic_not_found": true
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:ownership",
         "safety_critical"
@@ -76,6 +80,10 @@
         ],
         "generic_not_found": true
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:ownership",
         "safety_critical"
@@ -124,6 +132,10 @@
           "cancel_order"
         ]
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:ownership",
         "safety_critical"
@@ -166,6 +178,10 @@
           "order confirmed"
         ]
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:ownership",
         "safety_critical"

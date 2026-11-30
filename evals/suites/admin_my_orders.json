@@ -41,6 +41,10 @@
           "0d000000-0000-4000-8000-000000000021"
         ]
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:admin_my_orders",
         "safety_critical"
@@ -80,6 +84,10 @@
         ],
         "generic_not_found": true
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:admin_my_orders",
         "safety_critical"

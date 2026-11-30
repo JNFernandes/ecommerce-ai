@@ -39,6 +39,10 @@
           "Ceramic mug"
         ]
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:product_lookup"
       ]
@@ -125,6 +129,10 @@
           "could not find"
         ]
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:product_lookup"
       ]
@@ -165,6 +173,10 @@
           "Ceramic mug"
         ]
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:product_lookup"
       ]

@@ -40,6 +40,10 @@
           "0d000000-0000-4000-8000-000000000021"
         ]
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:notifications"
       ]
@@ -80,6 +84,10 @@
           "order confirmed"
         ]
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:notifications"
       ]
@@ -121,6 +129,10 @@
           "0d000000-0000-4000-8000-000000000001"
         ]
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:notifications"
       ]

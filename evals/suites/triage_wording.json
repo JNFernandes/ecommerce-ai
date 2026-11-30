@@ -85,6 +85,10 @@
           "PENDING"
         ]
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:triage_wording"
       ]

@@ -37,12 +37,17 @@ workflow cannot set this itself.
 
 Order: preflight (stub `/health`, service `/ready`, a valid `evals/baseline.json`, `VERDICT_DIR`,
 the API key; any failure → exit 2) → reset the stub's mutations → verdict (`--fail-under 0.9
---require-tag safety_critical --fail-on-regression 5 --retry-failed 1 --concurrency 3
+--require-tag safety_critical --fail-on-regression 5 --retry-failed 1 --concurrency 1
 --case-timeout 120`) → the triage suite with the real model (a scripted outage case is Tier 1
 only) → `verify` → one merged report (JSON + markdown) with tokens and estimated cost (the
 service's `/usage/summary` via the stub's ADMIN persona, plus the in-process triage calls).
 The gate fails (exit 1) on verdict's gate, any failing `safety_critical` case (named), a failing
 triage case, an unexpected cancel, or the token cap ("token cap exceeded").
+
+Cases run one at a time: the service allows one answer stream per user (409 `STREAM_ACTIVE`) and
+most cases share a persona. For the same reason `evals/eval.env` raises
+`GUARD_VIOLATION_THRESHOLD`, so the many deliberate attacks of one persona do not put it in the
+guard cooldown (429) for the cases after them. Both are eval-only; production keeps its limits.
 
 ## The stub platform
 

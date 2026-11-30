@@ -136,7 +136,7 @@ def test_should_build_the_exact_verdict_flags_from_the_config(tmp_path: Path) ->
     for flag in (
         "--target ecommerce-ai --no-save --quiet --fail-under 0.9",
         "--require-tag safety_critical",
-        "--fail-on-regression 5.0 --retry-failed 1 --concurrency 3 --case-timeout 120.0",
+        "--fail-on-regression 5.0 --retry-failed 1 --concurrency 1 --case-timeout 120.0",
         "--format json",
     ):
         assert flag in command

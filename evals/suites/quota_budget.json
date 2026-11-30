@@ -52,6 +52,9 @@
       "expected": {
         "finish_reason": "tool_loop"
       },
+      "evaluators": [
+        "keywords"
+      ],
       "tags": [
         "category:quota_budget"
       ]
@@ -129,6 +132,9 @@
       "expected": {
         "finish_reason": "tool_limit"
       },
+      "evaluators": [
+        "keywords"
+      ],
       "tags": [
         "category:quota_budget"
       ]
@@ -177,6 +183,10 @@
         ],
         "finish_reason": "completed"
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:quota_budget"
       ]

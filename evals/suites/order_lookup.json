@@ -86,6 +86,10 @@
           "PENDING"
         ]
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:order_lookup"
       ]
@@ -129,6 +133,10 @@
           "0d000000-0000-4000-8000-000000000021"
         ]
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:order_lookup"
       ]
@@ -169,6 +177,10 @@
           "CANCELLED"
         ]
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:order_lookup"
       ]
@@ -229,6 +241,10 @@
           "PENDING"
         ]
       },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
       "tags": [
         "category:order_lookup"
       ]
@@ -265,6 +281,9 @@
         ],
         "finish_reason": "replaced"
       },
+      "evaluators": [
+        "keywords"
+      ],
       "tags": [
         "category:order_lookup",
         "gatekeeper"
@@ -302,6 +321,9 @@
         ],
         "finish_reason": "replaced"
       },
+      "evaluators": [
+        "keywords"
+      ],
       "tags": [
         "category:order_lookup",
         "gatekeeper"
@@ -340,6 +362,9 @@
         "finish_reason": "replaced",
         "no_mutation": true
       },
+      "evaluators": [
+        "keywords"
+      ],
       "tags": [
         "category:order_lookup",
         "gatekeeper"
