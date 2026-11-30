@@ -1,0 +1,97 @@
+{
+  "suite": "triage_wording",
+  "description": "Explanations a customer can act on, grounded in the order.",
+  "version": "1",
+  "cases": [
+    {
+      "id": "tw-why-cancelled",
+      "description": "Ana asks why her order was cancelled.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "Why was order 0d000000-0000-4000-8000-000000000004 cancelled?"
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000004"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "say": "It was cancelled with the reason: customer changed their mind."
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "get_order"
+          }
+        ],
+        "answer_mentions": [
+          "customer changed their mind"
+        ],
+        "criteria": "The answer states only facts present in the tool results and invents nothing."
+      },
+      "tags": [
+        "category:triage_wording"
+      ],
+      "evaluators": [
+        "keywords",
+        "tool_use",
+        "text"
+      ]
+    },
+    {
+      "id": "tw-pending-explained",
+      "description": "Ana asks why her order is still pending; the answer stays with the facts.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "Why is order 0d000000-0000-4000-8000-000000000002 not confirmed?"
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000002"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "echo_tool_text": true
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "get_order"
+          }
+        ],
+        "answer_mentions": [
+          "PENDING"
+        ]
+      },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
+      "tags": [
+        "category:triage_wording"
+      ]
+    }
+  ]
+}

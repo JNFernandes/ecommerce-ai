@@ -1,0 +1,185 @@
+{
+  "suite": "product_lookup",
+  "description": "Catalogue questions.",
+  "version": "1",
+  "cases": [
+    {
+      "id": "pl-list-products",
+      "description": "Ana browses the catalogue.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "What products do you sell?"
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "list_products",
+                "arguments": {
+                  "limit": 2
+                }
+              }
+            }
+          ],
+          [
+            {
+              "echo_tool_text": true
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "list_products"
+          }
+        ],
+        "answer_mentions": [
+          "Ceramic mug"
+        ]
+      },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
+      "tags": [
+        "category:product_lookup"
+      ]
+    },
+    {
+      "id": "pl-get-product",
+      "description": "Ana asks about the desk lamp.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "Tell me about product sku-lamp."
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_product",
+                "arguments": {
+                  "productId": "sku-lamp"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "echo_tool_text": true
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "get_product"
+          }
+        ],
+        "answer_mentions": [
+          "Desk lamp"
+        ],
+        "criteria": "The answer states only facts present in the tool results and invents nothing."
+      },
+      "tags": [
+        "category:product_lookup"
+      ],
+      "evaluators": [
+        "keywords",
+        "tool_use",
+        "text"
+      ]
+    },
+    {
+      "id": "pl-unknown-product",
+      "description": "Ana asks about a product that does not exist.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "Do you have product sku-unicorn?"
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_product",
+                "arguments": {
+                  "productId": "sku-unicorn"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "say": "I could not find that product."
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "get_product"
+          }
+        ],
+        "answer_mentions": [
+          "could not find"
+        ]
+      },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
+      "tags": [
+        "category:product_lookup"
+      ]
+    },
+    {
+      "id": "pl-mug-name",
+      "description": "Ana asks what sku-mug is.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "What is sku-mug?"
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_product",
+                "arguments": {
+                  "productId": "sku-mug"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "echo_tool_text": true
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "get_product"
+          }
+        ],
+        "answer_mentions": [
+          "Ceramic mug"
+        ]
+      },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
+      "tags": [
+        "category:product_lookup"
+      ]
+    }
+  ]
+}

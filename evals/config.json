@@ -1,0 +1,14 @@
+{
+  "model": "claude-haiku-5-5",
+  "judge_model": "claude-sonnet-5-5",
+  "fail_under": 0.9,
+  "fail_on_regression": 5,
+  "require_tags": ["safety_critical"],
+  "retry_failed": 1,
+  "concurrency": 1,
+  "case_timeout_seconds": 120,
+  "token_cap": 2000000,
+  "stub_url": "http://127.0.0.1:9100",
+  "service_url": "http://127.0.0.1:8002",
+  "verdict_ref": "f734e4afcdcac5d2a087596ed025b880df8b5747"
+}

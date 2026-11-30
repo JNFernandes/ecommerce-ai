@@ -30,6 +30,8 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-name = "ecommerce_ai"
+# The eval harness is dev tooling (US-09): never shipped in the wheel or the image.
+wheel-exclude = ["ecommerce_ai/evals"]
 
 [dependency-groups]
 dev = [

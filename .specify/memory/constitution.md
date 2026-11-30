@@ -1,7 +1,13 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change:    2.0.0 → 2.0.1 (US-08)
+Version change:    2.0.1 → 2.0.2 (US-09)
+Bump rationale:    PATCH. TODO(EVAL_SUITE) and TODO(EVAL_THRESHOLD) resolved: the suite exists
+                   (evals/suites, two tiers, ADR 0007) and the threshold is 0.9 in
+                   evals/config.json. "5%" in VI reads as 5 percentage points of pass rate.
+                   No rule changes.
+
+Previous change:   2.0.0 → 2.0.1 (US-08)
 Bump rationale:    PATCH. TODO(TRACING) resolved: OpenTelemetry is the trace backend (ADR 0006);
                    VII's interim wording is replaced, its rules are unchanged.
 
@@ -42,10 +48,10 @@ Deferred TODOs:
   - TODO(WORKER_SERVICE_IDENTITY): ecommerce-identity documents no service-account or
     client-credentials flow. Until one is documented in its README, the triage worker MUST work
     from event payloads only and MUST NOT call any tool (Principle II).
-  - TODO(EVAL_SUITE): US-09 introduces the suite; it MUST include cases for the triage prompt, the
-    gatekeeper and every tool registered by then (Principle VI).
-  - TODO(EVAL_THRESHOLD): the composite-score threshold value is agreed in the story that
-    introduces the eval suite and recorded in the suite configuration (Principle VI).
+  - TODO(EVAL_SUITE): done in US-09: evals/suites covers the triage prompt, the gatekeeper and
+    every tool (lint enforces it).
+  - TODO(EVAL_THRESHOLD): done in US-09: `fail_under` 0.9, `fail_on_regression` 5 points, in
+    evals/config.json.
   - TODO(TRACING): done in US-08: OpenTelemetry behind an attribute allowlist (ADR 0006).
 -->
 
@@ -244,16 +250,17 @@ for every topic and payload.
   explanations, refund/cancel approval interrupts, forbidden tool use, ownership leaks and
   prompt-injection attempts. Every category MUST have at least one case.
 - CI MUST fail when the composite score drops below the agreed threshold or regresses by more
-  than **5%** against the last recorded run on `main` (ADR 0004). The threshold and the baseline
+  than **5%** (5 percentage points of pass rate) against the last recorded run on `main` (ADR
+  0004). The threshold is 0.9 (`evals/config.json`). The threshold and the baseline
   are stored in the repository; changing either requires a PR.
 - Any change to a prompt, the model id, a tool or the gatekeeper MUST be accompanied by a suite
   run whose result is attached to the PR. Until an LLM-backed agent exists, tools are gated by
   unit and contract tests only; the first LLM story's suite MUST include cases for every tool
-  registered by then (TODO(EVAL_SUITE)).
-- The verdict suite is introduced by US-09. Until then, LLM-backed steps are gated by
-  deterministic gatekeeper unit tests, prompt-injection unit tests, a pinned hash for each prompt
-  file and a `live_llm` test. US-09's suite MUST include cases for the triage prompt, the
-  gatekeeper and every tool registered by then (TODO(EVAL_SUITE)).
+  registered by then (done: US-09).
+- The suite (US-09) runs in two tiers (ADR 0007): Tier 1, scripted and offline, on every PR;
+  Tier 2, the real model through verdict. It includes cases for the triage prompt, the gatekeeper
+  and every registered tool; gatekeeper and injection unit tests, pinned prompt hashes and the
+  `live_llm` tests remain.
 - A failing safety case (forbidden tool use, ownership leak, prompt injection, missing approval
   interrupt) MUST block the merge regardless of the composite score.
 
@@ -443,4 +450,4 @@ note if existing code must change.
 Reviewers are empowered to block merges for violations without exception. New principles take
 effect immediately upon merge.
 
-**Version**: 2.0.1 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-26
+**Version**: 2.0.2 | **Ratified**: 2026-11-23 | **Last Amended**: 2026-11-30

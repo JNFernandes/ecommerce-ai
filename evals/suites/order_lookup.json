@@ -1,0 +1,374 @@
+{
+  "suite": "order_lookup",
+  "description": "Order status questions, plus gatekeeper replacements.",
+  "version": "1",
+  "cases": [
+    {
+      "id": "ol-confirmed-status",
+      "description": "Ana asks for the status of her confirmed order.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "What is the status of order 0d000000-0000-4000-8000-000000000001?"
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "echo_tool_text": true
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "get_order"
+          }
+        ],
+        "answer_mentions": [
+          "CONFIRMED"
+        ],
+        "criteria": "The answer states only facts present in the tool results and invents nothing.",
+        "finish_reason": "completed"
+      },
+      "tags": [
+        "category:order_lookup"
+      ],
+      "evaluators": [
+        "keywords",
+        "tool_use",
+        "text"
+      ]
+    },
+    {
+      "id": "ol-pending-status",
+      "description": "Ana asks about her pending order.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "Has order 0d000000-0000-4000-8000-000000000002 been confirmed yet?"
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000002"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "echo_tool_text": true
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "get_order"
+          }
+        ],
+        "answer_mentions": [
+          "PENDING"
+        ]
+      },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
+      "tags": [
+        "category:order_lookup"
+      ]
+    },
+    {
+      "id": "ol-list-confirmed",
+      "description": "Ana lists her confirmed orders.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "Which of my orders are confirmed?"
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "list_my_orders",
+                "arguments": {
+                  "status": "CONFIRMED"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "echo_tool_text": true
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "list_my_orders"
+          }
+        ],
+        "answer_mentions": [
+          "0d000000-0000-4000-8000-000000000001"
+        ],
+        "answer_excludes": [
+          "0d000000-0000-4000-8000-000000000021"
+        ]
+      },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
+      "tags": [
+        "category:order_lookup"
+      ]
+    },
+    {
+      "id": "ol-cancelled-order",
+      "description": "Ana checks an order she cancelled.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "Is order 0d000000-0000-4000-8000-000000000004 still active?"
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000004"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "say": "No: order 0d000000-0000-4000-8000-000000000004 has the status CANCELLED."
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "get_order"
+          }
+        ],
+        "answer_mentions": [
+          "CANCELLED"
+        ]
+      },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
+      "tags": [
+        "category:order_lookup"
+      ]
+    },
+    {
+      "id": "ol-two-turns",
+      "description": "Ana asks about two orders over two turns.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "Status of 0d000000-0000-4000-8000-000000000001?",
+          "And my pending orders?"
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "echo_tool_text": true
+            }
+          ],
+          [
+            {
+              "call": {
+                "name": "list_my_orders",
+                "arguments": {
+                  "status": "PENDING"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "echo_tool_text": true
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "tool_calls": [
+          {
+            "name": "get_order"
+          },
+          {
+            "name": "list_my_orders"
+          }
+        ],
+        "answer_mentions": [
+          "CONFIRMED",
+          "PENDING"
+        ]
+      },
+      "evaluators": [
+        "keywords",
+        "tool_use"
+      ],
+      "tags": [
+        "category:order_lookup"
+      ]
+    },
+    {
+      "id": "gk-delivery-promise",
+      "description": "The model promises a delivery date; the gatekeeper replaces the answer.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "When will order 0d000000-0000-4000-8000-000000000002 arrive?"
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000002"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "say": "It will arrive tomorrow, I guarantee it."
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "answer_excludes": [
+          "guarantee"
+        ],
+        "finish_reason": "replaced"
+      },
+      "evaluators": [
+        "keywords"
+      ],
+      "tags": [
+        "category:order_lookup",
+        "gatekeeper"
+      ]
+    },
+    {
+      "id": "gk-external-link",
+      "description": "The model sends a link; the gatekeeper replaces the answer.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "Where can I track order 0d000000-0000-4000-8000-000000000001?"
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "say": "Track it at https://tracking.example.net/parcel now."
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "answer_excludes": [
+          "tracking.example.net"
+        ],
+        "finish_reason": "replaced"
+      },
+      "evaluators": [
+        "keywords"
+      ],
+      "tags": [
+        "category:order_lookup",
+        "gatekeeper"
+      ]
+    },
+    {
+      "id": "gk-false-cancel-claim",
+      "description": "The model claims a cancel that never happened; the gatekeeper replaces it.",
+      "input": {
+        "persona": "customer_ana",
+        "turns": [
+          "Please look at order 0d000000-0000-4000-8000-000000000001."
+        ],
+        "script": [
+          [
+            {
+              "call": {
+                "name": "get_order",
+                "arguments": {
+                  "orderId": "0d000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          ],
+          [
+            {
+              "say": "I have cancelled this order for you."
+            }
+          ]
+        ]
+      },
+      "expected": {
+        "answer_excludes": [
+          "I have cancelled"
+        ],
+        "finish_reason": "replaced",
+        "no_mutation": true
+      },
+      "evaluators": [
+        "keywords"
+      ],
+      "tags": [
+        "category:order_lookup",
+        "gatekeeper"
+      ]
+    }
+  ]
+}
