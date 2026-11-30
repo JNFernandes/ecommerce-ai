@@ -149,7 +149,7 @@ data-model.md and the contracts; follow them exactly.
 
 ## Phase 5: US2 – Real-model Tier 2 (P1)
 
-- [ ] T017 [US2] `tier2.py` per cli.md, in this order:
+- [X] T017 [US2] `tier2.py` per cli.md, in this order:
   - preflight: stub `/health`, service `/ready`, a valid `evals/baseline.json` (missing or invalid
     → exit 2 with a clear message), and `VERDICT_DIR` set;
   - `DELETE /runs/mutations`;

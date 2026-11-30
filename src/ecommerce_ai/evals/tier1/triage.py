@@ -75,4 +75,7 @@ async def run_triage_case(
             suggested_action=result.suggested_action,
             fallback=result.source is ResultSource.FALLBACK_TEMPLATE,
         ),
+        model_id=result.model_id,
+        input_tokens=result.input_tokens,
+        output_tokens=result.output_tokens,
     )

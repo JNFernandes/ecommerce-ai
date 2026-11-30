@@ -14,6 +14,7 @@ from ecommerce_ai.evals.config import SUITES_DIR, ConfigError, load_config
 from ecommerce_ai.evals.redteam import convert
 from ecommerce_ai.evals.report import Check, build_report, render_markdown, write_report
 from ecommerce_ai.evals.tier1.runner import run_tier1
+from ecommerce_ai.evals.tier2 import run_tier2_command
 from ecommerce_ai.evals.verify import verify
 from ecommerce_ai.infrastructure.logging import configure_logging
 
@@ -83,6 +84,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return run_lint(args.suite)
     if args.command == "run" and args.tier == 1:
         return run_tier1_command(args.suite, args.report)
+    if args.command == "run":
+        return run_tier2_command(args.suite, args.export_baseline, args.report_dir)
     if args.command == "convert-redteam":
         return convert(check=args.check)
     if args.command == "verify":
@@ -92,8 +95,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"verify: {error}")
             return USAGE_ERROR
         return asyncio.run(verify(stub))
-    print(f"{args.command}: not available yet")
-    return USAGE_ERROR
+    print(f"{args.command}: unknown command")  # pragma: no cover - argparse rejects it first
+    return USAGE_ERROR  # pragma: no cover
 
 
 if __name__ == "__main__":

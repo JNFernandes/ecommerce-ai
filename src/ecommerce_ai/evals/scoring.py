@@ -33,6 +33,10 @@ class CaseRun:
     mutations: tuple[str, ...] = ()
     """Order ids the stub recorded as cancelled during the case."""
     triage: TriageObservation | None = None
+    model_id: str | None = None
+    """Model that answered an in-process triage run (``None``: fallback or a chat case)."""
+    input_tokens: int = 0
+    output_tokens: int = 0
 
 
 @dataclass(frozen=True, slots=True)
