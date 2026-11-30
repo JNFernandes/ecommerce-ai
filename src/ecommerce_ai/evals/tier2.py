@@ -11,6 +11,7 @@ plus the in-process triage calls, priced by ``ModelPrices``.
 import asyncio
 import json
 import os
+import shutil
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -120,6 +121,11 @@ async def preflight(http: httpx.AsyncClient, inputs: Tier2Inputs) -> Path:
     verdict_dir = inputs.env.get("VERDICT_DIR", "")
     if not verdict_dir:
         raise PreflightError("VERDICT_DIR is not set (a checkout of verdict at verdict_ref)")
+    if not (Path(verdict_dir) / "cli.py").is_file():
+        raise PreflightError(f"VERDICT_DIR has no cli.py ({verdict_dir}); use verdict's backend/")
+    python = inputs.env.get("VERDICT_PYTHON", "python")
+    if shutil.which(python) is None:
+        raise PreflightError(f"VERDICT_PYTHON was not found ({python}); use verdict's venv python")
     if not inputs.env.get("ANTHROPIC_API_KEY"):
         raise PreflightError("ANTHROPIC_API_KEY is not set")
     if not first_baseline(inputs):

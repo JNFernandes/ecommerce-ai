@@ -30,7 +30,12 @@ from ecommerce_ai.evals.tier2 import (
 from ecommerce_ai.infrastructure.pricing import ModelPrices
 
 CONFIG = load_config()
-ENV = {"VERDICT_DIR": "/opt/verdict", "ANTHROPIC_API_KEY": "test-key"}
+VERDICT_DIR = Path(__file__).parent / "verdict_stub"
+ENV = {
+    "VERDICT_DIR": str(VERDICT_DIR),
+    "VERDICT_PYTHON": sys.executable,
+    "ANTHROPIC_API_KEY": "test-key",
+}
 TOKEN = "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJhIn0.sig"  # noqa: S105  # a fake JWT shape
 SUMMARY = {"totals": {"inputTokens": 1000, "outputTokens": 200, "estimatedCostUsd": "0.0002"}}
 
@@ -78,7 +83,7 @@ def _verdict(code: int, cases: list[dict[str, object]]) -> tuple[VerdictRunner, 
     async def run(argv: Sequence[str], env: Mapping[str, str], cwd: Path) -> tuple[int, str]:
         calls.append(list(argv))
         assert env["ECOMMERCE_AI_TOKEN_URL"].endswith("/tokens")
-        assert cwd == Path("/opt/verdict")
+        assert cwd == VERDICT_DIR
         return code, json.dumps({"passed": code == 0, "cases": cases})
 
     return run, calls
@@ -127,7 +132,7 @@ async def test_should_pass_the_gate_and_merge_tokens_when_everything_passes(
     assert report.estimated_cost_usd is not None
     assert report.estimated_cost_usd > 0
     assert (tmp_path / "out" / "tier2.md").exists()
-    assert calls[0][:3] == ["python", "cli.py", "run"]
+    assert calls[0][:3] == [sys.executable, "cli.py", "run"]
 
 
 def test_should_build_the_exact_verdict_flags_from_the_config(tmp_path: Path) -> None:
@@ -147,8 +152,10 @@ def test_should_build_the_exact_verdict_flags_from_the_config(tmp_path: Path) ->
 @pytest.mark.parametrize(
     ("env", "baseline", "transport", "message"),
     [
-        ({"ANTHROPIC_API_KEY": "k"}, None, None, "VERDICT_DIR"),
-        ({"VERDICT_DIR": "/v"}, None, None, "ANTHROPIC_API_KEY"),
+        ({"ANTHROPIC_API_KEY": "k"}, None, None, "VERDICT_DIR is not set"),
+        ({**ENV, "VERDICT_DIR": "/nowhere"}, None, None, "has no cli.py"),
+        ({**ENV, "VERDICT_PYTHON": "/nowhere/python.exe"}, None, None, "VERDICT_PYTHON"),
+        ({**ENV, "ANTHROPIC_API_KEY": ""}, None, None, "ANTHROPIC_API_KEY"),
         (ENV, False, None, "missing"),
         (ENV, {"cases": []}, None, "not a verdict baseline"),
         (ENV, None, _platform(health=500), "stub platform answered 500"),
