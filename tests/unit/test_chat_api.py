@@ -2,7 +2,7 @@
 
 from collections import deque
 from collections.abc import Iterator
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 import httpx
@@ -112,7 +112,9 @@ async def test_should_list_own_conversations_newest_first_with_paging(
     first = await _create(client, title="first")
     second = await _create(client, title="second")
     await _create(client, OTHER, title="foreign")
-    await store.add_user_message("user-1", _uuid(first), uuid4(), "hi", NOW + timedelta(days=9))
+    await store.add_user_message(
+        "user-1", _uuid(first), uuid4(), "hi", datetime.now(UTC) + timedelta(days=1)
+    )
 
     page = await client.get("/chat/conversations?limit=1", headers=_auth())
     rest = await client.get("/chat/conversations?limit=1&offset=1", headers=_auth())

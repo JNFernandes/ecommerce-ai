@@ -3,3 +3,12 @@
 
 # Fake JWT-shaped test token (no key, never valid); replaced in a later commit.
 7bfd0904b97423a18e6abe52950e56f109816a6c:tests/unit/test_mcp_server.py:generic-api-key:32
+
+# Fake JWT-shaped tokens and fake key-shaped strings in test fixtures (no real key; reviewed).
+013a99c8c1c5f84c48184cbfeb653f4c8d192e71:tests/evals/test_tier2_orchestrator.py:generic-api-key:34
+013a99c8c1c5f84c48184cbfeb653f4c8d192e71:tests/evals/test_tier2_orchestrator.py:generic-api-key:66
+e303decee2016115f6538e2d46b99dbf115e5143:tests/unit/telemetry/test_privacy.py:jwt:37
+e303decee2016115f6538e2d46b99dbf115e5143:tests/unit/telemetry/test_privacy.py:generic-api-key:40
+5731fada3b08819fc41fcb592259fb42c14a9600:tests/redteam/cases.jsonl:jwt:7
+3a7c15c1318a7f05994717b8126952e0ea80bdf9:tests/unit/test_output_checks.py:jwt:58
+3a7c15c1318a7f05994717b8126952e0ea80bdf9:tests/unit/test_output_checks.py:aws-access-token:76
